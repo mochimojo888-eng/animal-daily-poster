@@ -12,14 +12,13 @@ FBRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "Fred
 HERE = os.path.dirname(os.path.abspath(__file__))
 HANDLE = os.environ.get("IG_HANDLE", "@brain_quizzzz")
 LOGO_PATH = os.environ.get("IG_LOGO", os.path.join(HERE, "assets", "logo.png"))
-_LOGO = None
+_LOGO = {}
 def logo(px):
-    global _LOGO
-    if _LOGO is None:
+    if px not in _LOGO:
         im = Image.open(LOGO_PATH).convert("RGBA").resize((px, px), Image.LANCZOS)
         m = Image.new("L", (px * 4, px * 4), 0); ImageDraw.Draw(m).ellipse((0, 0, px * 4, px * 4), fill=255)
-        im.putalpha(m.resize((px, px), Image.LANCZOS)); _LOGO = im
-    return _LOGO
+        im.putalpha(m.resize((px, px), Image.LANCZOS)); _LOGO[px] = im
+    return _LOGO[px]
 THEMES = {"math": ((24, 32, 72), (255, 196, 0)),
           "logic": ((18, 70, 60), (120, 255, 200)),
           "memory": ((70, 20, 70), (255, 130, 220)),
@@ -177,10 +176,10 @@ def base(kind):
         for x in range(0, W, 45): d.line((x, 0, x, H), fill=GRIDC, width=2)
         for y in range(0, H, 45): d.line((0, y, W, y), fill=GRIDC, width=2)
         d.line((92, 0, 92, H), fill=MARGIN, width=4); d.line((W - 92, 0, W - 92, H), fill=MARGIN, width=4)
-        bf = font(FHEAD, 76); tw = d.textlength("Brain Quiz", font=bf); lp = 104
-        x0 = int(W / 2 - (lp + 22 + tw) / 2)
-        im.paste(logo(lp), (x0, 96), logo(lp))
-        d.text((x0 + lp + 22, 150), "Brain Quiz", font=bf, fill=INK, anchor="lm")
+        bf = font(FHEAD, 56); tw = d.textlength("Brain Quiz", font=bf); lp = 84   # brand, top right
+        x0 = int(W - 120 - tw - 16 - lp)
+        im.paste(logo(lp), (x0, 70), logo(lp))
+        d.text((x0 + lp + 16, 112), "Brain Quiz", font=bf, fill=INK, anchor="lm")
         lf = font(FHAND, 64); lw = d.textlength(LABEL[kind], font=lf)
         marker(im, (W / 2 - lw / 2 - 26, 238, W / 2 + lw / 2 + 26, 318), HIGHLIGHT[kind], len(kind))
         d = ImageDraw.Draw(im)
