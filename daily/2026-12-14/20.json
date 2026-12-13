@@ -1,5 +1,5 @@
 {
- "caption": "Schaffst du es, bevor die Zeit abläuft? 🧠⏱️ Schreib deine Antwort in die Kommentare 👇\nFolge @brain_quizzzz für tägliche Rätsel! 🧩\n\n#gedächtnistraining #bilderrätsel #brainquiz #gehirnjogging #denksport #rätsel #quiz",
+ "caption": "🧠 Tages-Challenge 7/8 · Level: leicht\nZeig, was du kannst! ⏱️\nSpeicher dir das für später 📌\nJeden Tag 8 neue Rätsel auf @brain_quizzzz 🧩\n\n#gedächtnistraining #bilderrätsel #brainquiz #gehirnjogging #denksport #rätsel #quiz",
  "kind": "picmem",
  "grid": [
   "🌵",
@@ -19,5 +19,9 @@
  "a": "Frosch",
  "a_emoji": "🐸",
  "think": 5,
- "memo": 4
+ "memo": 4,
+ "day_i": 7,
+ "day_n": 8,
+ "hook": "Zeig, was du kannst!",
+ "cta": "save"
 }

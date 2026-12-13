@@ -1,5 +1,5 @@
 {
- "caption": "Schaffst du es, bevor die Zeit abläuft? 🧠⏱️ Schreib deine Antwort in die Kommentare 👇\nFolge @brain_quizzzz für tägliche Rätsel! 🧩\n\n#findedenfehler #suchbild #brainquiz #gehirnjogging #denksport #rätsel #quiz",
+ "caption": "🧠 Tages-Challenge 2/8 · Level: leicht\nKurz das Hirn einschalten … ⏱️\nSchick das jemandem, der das nicht schafft 😏\nJeden Tag 8 neue Rätsel auf @brain_quizzzz 🧩\n\n#findedenfehler #suchbild #brainquiz #gehirnjogging #denksport #rätsel #quiz",
  "kind": "diff",
  "grid": [
   "🚲",
@@ -42,5 +42,9 @@
   "Welches Feld ist anders?"
  ],
  "a": "Reihe 4, Spalte 4",
- "think": 8
+ "think": 8,
+ "day_i": 2,
+ "day_n": 8,
+ "hook": "Kurz das Hirn einschalten …",
+ "cta": "share"
 }

@@ -24,6 +24,7 @@ r = random.Random(day)
 order = [mq.gen_wissen, mq.gen_math, mq.gen_picmem, mq.gen_logic, mq.gen_wissen, mq.gen_diff, mq.gen_memory, mq.gen_math]
 fallback = [mq.gen_math, mq.gen_picmem, mq.gen_logic, mq.gen_diff, mq.gen_memory]
 start = r.randrange(len(order)); os.makedirs(out, exist_ok=True)
+hooks = r.sample(mq.HOOKS, len(SLOTS))
 for i, hh in enumerate(SLOTS):
     g = order[(start + i) % len(order)]
     for _ in range(500):
@@ -34,6 +35,8 @@ for i, hh in enumerate(SLOTS):
     else:
         sys.exit(f"could not find a new quiz for slot {hh}")
     sigs.add(sig(q))
+    q.update(day_i=i + 1, day_n=len(SLOTS), hook=hooks[i],
+             cta="final" if i == len(SLOTS) - 1 else ["comment", "share", "save", "follow"][(start + i) % 4])
     if q["kind"] == "wissen":
         used.add(q["q"][0]); mq.WISSEN[:] = [w for w in mq.WISSEN if w[1] != q["q"][0]]
     mq.render(q, os.path.join(out, f"{hh:02d}.mp4"))

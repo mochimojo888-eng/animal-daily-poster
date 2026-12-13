@@ -1,5 +1,5 @@
 {
- "caption": "Schaffst du es, bevor die Zeit abläuft? 🧠⏱️ Schreib deine Antwort in die Kommentare 👇\nFolge @brain_quizzzz für tägliche Rätsel! 🧩\n\n#logikrätsel #iqtest #brainquiz #gehirnjogging #denksport #rätsel #quiz",
+ "caption": "🧠 Tages-Challenge 8/8 · Level: mittel\nSchaffst du das in 7 Sekunden? ⏱️\nDas war Challenge 8/8! Wie viele hattest du heute richtig? Schreib's in die Kommentare 👇\nJeden Tag 8 neue Rätsel auf @brain_quizzzz 🧩\n\n#logikrätsel #iqtest #brainquiz #gehirnjogging #denksport #rätsel #quiz",
  "kind": "logic",
  "q": [
   "Was kommt als Nächstes?",
@@ -7,5 +7,9 @@
   "23  ·  10  ·  20  ·  ?"
  ],
  "a": "12",
- "think": 7
+ "think": 7,
+ "day_i": 8,
+ "day_n": 8,
+ "hook": "Schaffst du das in {t} Sekunden?",
+ "cta": "final"
 }

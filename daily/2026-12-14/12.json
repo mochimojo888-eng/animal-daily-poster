@@ -1,5 +1,5 @@
 {
- "caption": "Schaffst du es, bevor die Zeit abläuft? 🧠⏱️ Schreib deine Antwort in die Kommentare 👇\nFolge @brain_quizzzz für tägliche Rätsel! 🧩\n\n#gedächtnistraining #merkfähigkeit #brainquiz #gehirnjogging #denksport #rätsel #quiz",
+ "caption": "🧠 Tages-Challenge 3/8 · Level: Genie\nGar nicht so leicht … ⏱️\nSpeicher dir das für später 📌\nJeden Tag 8 neue Rätsel auf @brain_quizzzz 🧩\n\n#gedächtnistraining #merkfähigkeit #brainquiz #gehirnjogging #denksport #rätsel #quiz",
  "kind": "memory",
  "show": "1 7 1 3 8 3 5",
  "q": [
@@ -7,5 +7,9 @@
  ],
  "a": "15",
  "think": 5,
- "memo": 3
+ "memo": 3,
+ "day_i": 3,
+ "day_n": 8,
+ "hook": "Gar nicht so leicht …",
+ "cta": "save"
 }

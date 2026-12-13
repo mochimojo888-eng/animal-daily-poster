@@ -185,7 +185,6 @@ def base(kind):
         marker(im, (W / 2 - lw / 2 - 26, 238, W / 2 + lw / 2 + 26, 318), HIGHLIGHT[kind], len(kind))
         d = ImageDraw.Draw(im)
         d.text((W // 2, 278), LABEL[kind], font=lf, fill=INK, anchor="mm")
-        d.text((W // 2, 1790), "Schreib deine Antwort in die Kommentare!", font=font(FHAND, 44), fill=INK, anchor="mm")
         d.text((W // 2, 1856), HANDLE, font=font(FHEAD, 44), fill=RED, anchor="mm")
         _BASE[kind] = im
     return _BASE[kind].copy(), HIGHLIGHT[kind]
@@ -198,7 +197,7 @@ def centered(d, lines, y, size, fill=INK, f=None):
 
 def pencil(d, cy, frac, n):
     """Pencil timer: the pencil gets shorter every second; the seconds are written next to it."""
-    full = 560; body = max(40, int(full * frac)); x0 = W // 2 - full // 2 - 40
+    full = 490; body = max(40, int(full * frac)); x0 = W // 2 - full // 2 - 140
     d.rounded_rectangle((x0, cy - 26, x0 + 46, cy + 26), 10, fill=(240, 140, 160))           # eraser
     d.rectangle((x0 + 46, cy - 26, x0 + 66, cy + 26), fill=(170, 170, 178))                   # ferrule
     d.rectangle((x0 + 66, cy - 26, x0 + 66 + body, cy + 26), fill=(255, 200, 40))             # wood body
@@ -206,7 +205,7 @@ def pencil(d, cy, frac, n):
     tx = x0 + 66 + body
     d.polygon([(tx, cy - 26), (tx + 70, cy), (tx, cy + 26)], fill=(238, 205, 160))
     d.polygon([(tx + 46, cy - 9), (tx + 70, cy), (tx + 46, cy + 9)], fill=INK)
-    d.text((W // 2 + full // 2 + 70, cy), str(n), font=font(FBRAND, 96), fill=INK, anchor="mm")
+    d.text((W // 2 + full // 2 + 100, cy), str(n), font=font(FBRAND, 96), fill=INK, anchor="mm")
 
 def draw_grid(im, grid, cols, x0, y0, cell, mark=None, hide=False, ring=None, seed=0):
     d = ImageDraw.Draw(im); px = int(cell * 0.70)
@@ -232,12 +231,12 @@ def answer_note(d, text, cy, size=120):
 def frame(q, phase, n=None):
     im, hl = base(q["kind"]); d = ImageDraw.Draw(im); T = q.get("think", 5)
     if q["kind"] == "diff":
-        centered(d, q["q"], 420, 76)
+        centered(d, q["q"], 445, 72)
         ring = q["pos"] if phase == "answer" else None
-        draw_grid(im, q["grid"], 4, 290, 490, 125, ring=ring, seed=1)
-        draw_grid(im, q["grid2"], 4, 290, 1040, 125, ring=ring, seed=2)
+        draw_grid(im, q["grid"], 4, 290, 510, 125, ring=ring, seed=1)
+        draw_grid(im, q["grid2"], 4, 290, 1055, 125, ring=ring, seed=2)
         d = ImageDraw.Draw(im)
-        if phase == "think": pencil(d, 1650, n / T, n)
+        if phase == "think": pencil(d, 1665, n / T, n)
         else: d.text((W // 2, 1660), q["a"], font=font(FHEAD, 64), fill=RED, anchor="mm")
         return im
     if q["kind"] == "wissen":
@@ -288,9 +287,37 @@ def frame(q, phase, n=None):
         else: answer_note(d, q["a"], 1330)
     return im
 
+HOOKS = ["Schaffst du das in {t} Sekunden?", "Nur für schnelle Köpfe!", "Kurz das Hirn einschalten …",
+         "Bist du heute hellwach?", "Gar nicht so leicht …", "Zeig, was du kannst!", "Bereit? Los geht's!",
+         "Na, wie fit ist dein Kopf heute?"]
+CTAS = {"comment": ("Deine Antwort? Ab in die Kommentare!", "Deine Antwort? Ab in die Kommentare 👇"),
+        "share": ("Schick das jemandem, der das nicht schafft!", "Schick das jemandem, der das nicht schafft 😏"),
+        "save": ("Speichern und später nochmal testen!", "Speicher dir das für später 📌"),
+        "follow": ("Folge für die tägliche Challenge!", "Folge @brain_quizzzz für die tägliche Challenge 🧩"),
+        "final": ("Wie viele von 8 hattest du heute richtig?",
+                  "Das war Challenge 8/8! Wie viele hattest du heute richtig? Schreib's in die Kommentare 👇")}
+
+def level(q):
+    if q["kind"] in ("picmem", "diff"): return "leicht"
+    if q["kind"] == "memory" and q["q"][0].startswith("Summe"): return "Genie"
+    if q["kind"] == "logic" and len(q["q"]) > 1 and q["q"][1].count("·") >= 2 and int(q["a"]) > 60: return "Genie"
+    return "mittel"
+
+def overlay(im, q, k):
+    """Hook for the first 2 seconds, then the daily-challenge tag; rotating call to action at the bottom."""
+    d = ImageDraw.Draw(im)
+    if k < 2:
+        d.text((W // 2, 356), q.get("hook", HOOKS[0]).format(t=q.get("think", 5)), font=font(FHEAD, 46), fill=RED, anchor="mm")
+    elif "day_i" in q:
+        d.text((W // 2, 356), f"Tages-Challenge {q['day_i']}/{q['day_n']}  ·  Level: {level(q)}",
+               font=font(FHAND, 44), fill=INK, anchor="mm")
+    d.text((W // 2, 1790), CTAS[q.get("cta", "comment")][0], font=font(FHAND, 46), fill=INK, anchor="mm")
+    return im
+
 def render(q, out):
     tmp = tempfile.mkdtemp(); segs = []
     def add(im, dur):
+        overlay(im, q, len(segs))
         p = os.path.join(tmp, f"{len(segs):03d}.png"); im.save(p); segs.append((p, dur))
     if "memo" in q:
         for n in range(q["memo"], 0, -1): add(frame(q, "memo", n), 1)
@@ -315,7 +342,10 @@ def caption(q):
             "picmem": "#gedächtnistraining #bilderrätsel",
             "diff": "#findedenfehler #suchbild",
             "wissen": "#allgemeinwissen #wusstestdu"}[q["kind"]]
-    return f"Schaffst du es, bevor die Zeit abläuft? 🧠⏱️ Schreib deine Antwort in die Kommentare 👇\nFolge @brain_quizzzz für tägliche Rätsel! 🧩\n\n{tags} #brainquiz #gehirnjogging #denksport #rätsel #quiz"
+    head = (f"🧠 Tages-Challenge {q['day_i']}/{q['day_n']} · Level: {level(q)}\n" if "day_i" in q else "")
+    hook = q.get("hook", HOOKS[0]).format(t=q.get("think", 5))
+    follow = "" if q.get("cta") == "follow" else "\nJeden Tag 8 neue Rätsel auf @brain_quizzzz 🧩"
+    return f"{head}{hook} ⏱️\n{CTAS[q.get('cta', 'comment')][1]}{follow}\n\n{tags} #brainquiz #gehirnjogging #denksport #rätsel #quiz"
 
 if __name__ == "__main__":
     out, n = sys.argv[1], int(sys.argv[2])
