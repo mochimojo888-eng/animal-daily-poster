@@ -26,7 +26,6 @@ THEMES = {"math": ((24, 32, 72), (255, 196, 0)),
           "picmem": ((90, 30, 20), (255, 160, 90)),
           "diff": ((20, 50, 90), (110, 200, 255)),
           "wissen": ((15, 75, 95), (255, 215, 80))}
-LABEL = {"math": "KOPFRECHNEN", "logic": "LOGIK", "memory": "GEDÄCHTNIS", "picmem": "BILDGEDÄCHTNIS", "diff": "FINDE DEN UNTERSCHIED", "wissen": "ALLTAGSWISSEN"}
 
 def font(p, s): return ImageFont.truetype(p, s)
 
@@ -129,111 +128,164 @@ def wrap(d, text, f, maxw):
         else: lines.append(cur); cur = w
     return lines + [cur]
 
-def draw_grid(im, grid, cols, x0, y0, cell, acc, mark=None, hide=False, ring=None):
-    d = ImageDraw.Draw(im); px = int(cell * 0.72)
+# ---- "Karoheft" look: German squared school paper, marker highlighter, pencil timer, red teacher pen ----
+FHEAD = os.path.join(HERE, "fonts", "PermanentMarker.ttf")
+FHAND = os.path.join(HERE, "fonts", "PatrickHand.ttf")
+FNOTE = os.path.join(HERE, "fonts", "Caveat.ttf")
+PAPER, GRIDC, MARGIN, INK, RED = (248, 246, 238), (199, 216, 233), (232, 128, 128), (28, 35, 64), (208, 36, 36)
+HIGHLIGHT = {"math": (255, 226, 70), "logic": (140, 230, 160), "memory": (255, 160, 205),
+             "picmem": (255, 186, 110), "diff": (140, 205, 255), "wissen": (200, 180, 255)}
+LABEL = {"math": "Kopfrechnen", "logic": "Logik", "memory": "Zahlengedächtnis", "picmem": "Bildgedächtnis",
+         "diff": "Finde den Unterschied", "wissen": "Alltagswissen"}
+_BASE = {}
+
+def jitter_line(d, pts, fill, width, seed, amp=3):
+    r = random.Random(seed); out = []
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        for t in range(9):
+            f = t / 8
+            out.append((x1 + (x2 - x1) * f + r.uniform(-amp, amp), y1 + (y2 - y1) * f + r.uniform(-amp, amp)))
+    d.line(out, fill=fill, width=width, joint="curve")
+
+def hand_box(d, box, fill, width, seed):
+    x1, y1, x2, y2 = box
+    jitter_line(d, [(x1 - 4, y1), (x2 + 3, y1 + 2), (x2, y2 + 4), (x1 + 2, y2 - 1), (x1, y1 - 5)], fill, width, seed, 2)
+
+def hand_ring(d, box, fill, width, seed):
+    import math
+    r = random.Random(seed); x1, y1, x2, y2 = box
+    cx, cy, rx, ry = (x1 + x2) / 2, (y1 + y2) / 2, (x2 - x1) / 2, (y2 - y1) / 2
+    pts = []
+    for k in range(64):
+        a = -1.2 + 2 * math.pi * 1.12 * k / 63; g = 1 + r.uniform(-0.025, 0.025) + 0.05 * k / 63
+        pts.append((cx + rx * g * math.cos(a), cy + ry * g * math.sin(a)))
+    d.line(pts, fill=fill, width=width, joint="curve")
+
+def tick(d, x, y, s, fill=RED, width=14):
+    jitter_line(d, [(x, y), (x + s * .35, y + s * .4), (x + s, y - s * .55)], fill, width, int(x + y), 1)
+
+def marker(im, box, color, seed):
+    r = random.Random(seed); x1, y1, x2, y2 = box
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+    od.polygon([(x1 + r.uniform(-6, 6), y1 + 6), (x2 + r.uniform(-6, 6), y1 + r.uniform(-4, 4)),
+                (x2 + r.uniform(-6, 6), y2 - 4), (x1 + r.uniform(-6, 6), y2 + r.uniform(-4, 4))], fill=color + (150,))
+    im.paste(Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB"))
+
+def base(kind):
+    if kind not in _BASE:
+        im = Image.new("RGB", (W, H), PAPER); d = ImageDraw.Draw(im)
+        for x in range(0, W, 45): d.line((x, 0, x, H), fill=GRIDC, width=2)
+        for y in range(0, H, 45): d.line((0, y, W, y), fill=GRIDC, width=2)
+        d.line((92, 0, 92, H), fill=MARGIN, width=4); d.line((W - 92, 0, W - 92, H), fill=MARGIN, width=4)
+        bf = font(FHEAD, 62); tw = d.textlength("Brain Quiz", font=bf); lp = 104
+        x0 = int(W / 2 - (lp + 22 + tw) / 2)
+        im.paste(logo(lp), (x0, 96), logo(lp))
+        d.text((x0 + lp + 22, 150), "Brain Quiz", font=bf, fill=INK, anchor="lm")
+        lf = font(FHAND, 64); lw = d.textlength(LABEL[kind], font=lf)
+        marker(im, (W / 2 - lw / 2 - 26, 238, W / 2 + lw / 2 + 26, 318), HIGHLIGHT[kind], len(kind))
+        d = ImageDraw.Draw(im)
+        d.text((W // 2, 278), LABEL[kind], font=lf, fill=INK, anchor="mm")
+        d.text((W // 2, 1790), "Schreib deine Antwort in die Kommentare!", font=font(FHAND, 44), fill=INK, anchor="mm")
+        d.text((W // 2, 1856), HANDLE, font=font(FHEAD, 44), fill=RED, anchor="mm")
+        _BASE[kind] = im
+    return _BASE[kind].copy(), HIGHLIGHT[kind]
+
+def centered(d, lines, y, size, fill=INK, f=None):
+    for i, ln in enumerate(lines):
+        sz = size; ff = font(f or FHAND, sz)
+        while d.textlength(ln, font=ff) > W - 230: sz -= 4; ff = font(f or FHAND, sz)
+        d.text((W // 2, y + i * int(size * 1.25)), ln, font=ff, fill=fill, anchor="mm")
+
+def pencil(d, cy, frac, n):
+    """Pencil timer: the pencil gets shorter every second; the seconds are written next to it."""
+    full = 560; body = max(40, int(full * frac)); x0 = W // 2 - full // 2 - 40
+    d.rounded_rectangle((x0, cy - 26, x0 + 46, cy + 26), 10, fill=(240, 140, 160))           # eraser
+    d.rectangle((x0 + 46, cy - 26, x0 + 66, cy + 26), fill=(170, 170, 178))                   # ferrule
+    d.rectangle((x0 + 66, cy - 26, x0 + 66 + body, cy + 26), fill=(255, 200, 40))             # wood body
+    d.line((x0 + 66, cy, x0 + 66 + body, cy), fill=(230, 170, 20), width=4)
+    tx = x0 + 66 + body
+    d.polygon([(tx, cy - 26), (tx + 70, cy), (tx, cy + 26)], fill=(238, 205, 160))
+    d.polygon([(tx + 46, cy - 9), (tx + 70, cy), (tx + 46, cy + 9)], fill=INK)
+    d.text((W // 2 + full // 2 + 70, cy), str(n), font=font(FBRAND, 96), fill=INK, anchor="mm")
+
+def draw_grid(im, grid, cols, x0, y0, cell, mark=None, hide=False, ring=None, seed=0):
+    d = ImageDraw.Draw(im); px = int(cell * 0.70)
     for i, e in enumerate(grid):
         x, y = x0 + (i % cols) * cell, y0 + (i // cols) * cell
-        d.rounded_rectangle((x + 6, y + 6, x + cell - 6, y + cell - 6), 24,
-                            fill=tuple(min(255, c + 25) for c in im.getpixel((5, 5))))
-        if i == mark:
-            d.rounded_rectangle((x + 6, y + 6, x + cell - 6, y + cell - 6), 24, outline=acc, width=10)
+        d.rectangle((x + 8, y + 8, x + cell - 8, y + cell - 8), fill=(255, 255, 255))
+        hand_box(d, (x + 8, y + 8, x + cell - 8, y + cell - 8), INK, 4 if i != mark else 9, seed + i)
         if hide:
-            if i == mark: d.text((x + cell // 2, y + cell // 2), "?", font=font(FB, int(cell * .5)), fill=acc, anchor="mm")
+            if i == mark: d.text((x + cell // 2, y + cell // 2), "?", font=font(FHEAD, int(cell * .55)), fill=RED, anchor="mm")
         else:
             im.paste(emoji(e, px), (x + (cell - px) // 2, y + (cell - px) // 2), emoji(e, px))
         if i == ring:
-            d.ellipse((x - 4, y - 4, x + cell + 4, y + cell + 4), outline=(255, 60, 60), width=12)
+            hand_ring(d, (x - 14, y - 14, x + cell + 14, y + cell + 14), RED, 11, seed + i)
 
-def base(kind):
-    bg, acc = THEMES[kind]
-    im = Image.new("RGB", (W, H), bg); d = ImageDraw.Draw(im)
-    bf = font(FBRAND, 64); tw = d.textlength("Brain Quiz", font=bf); lp = 100
-    x0 = int(W / 2 - (lp + 24 + tw) / 2)
-    im.paste(logo(lp), (x0, 100), logo(lp))
-    d.text((x0 + lp + 24, 150), "Brain Quiz", font=bf, fill=(255, 255, 255), anchor="lm")
-    d.text((W // 2, 1855), HANDLE, font=font(FBRAND, 46), fill=acc, anchor="mm")
-    pw = d.textlength(LABEL[kind], font=font(FB, 60)) / 2 + 70
-    d.rounded_rectangle((W // 2 - pw, 230, W // 2 + pw, 330), 50, fill=acc)
-    d.text((W // 2, 280), LABEL[kind], font=font(FB, 56), fill=bg, anchor="mm")
-    d.text((W // 2, 1790), "Schreib deine Antwort in die Kommentare!", font=font(FR, 38),
-           fill=(230, 230, 230), anchor="mm")
-    return im, acc
-
-def centered(d, lines, y, size, fill):
-    for i, ln in enumerate(lines):
-        sz = size; f = font(FB, sz)
-        while d.textlength(ln, font=f) > W - 120: sz -= 4; f = font(FB, sz)
-        d.text((W // 2, y + i * int(size * 1.4)), ln, font=f, fill=fill, anchor="mm")
+def answer_note(d, text, cy, size=120):
+    FA = FBRAND if any(c.isdigit() for c in text) else FHEAD
+    f = font(FA, size); w = d.textlength(text, font=f)
+    while w > 700: size -= 8; f = font(FA, size); w = d.textlength(text, font=f)
+    d.text((W // 2, cy), text, font=f, fill=RED, anchor="mm")
+    hand_ring(d, (W / 2 - w / 2 - 70, cy - size * .75, W / 2 + w / 2 + 70, cy + size * .75), RED, 9, len(text))
+    tick(d, int(W / 2 + w / 2 + 70), int(cy - size * .55), 80)
 
 def frame(q, phase, n=None):
-    im, acc = base(q["kind"]); d = ImageDraw.Draw(im)
+    im, hl = base(q["kind"]); d = ImageDraw.Draw(im); T = q.get("think", 5)
     if q["kind"] == "diff":
-        bg = THEMES["diff"][0]
-        centered(d, q["q"], 430, 80, (255, 255, 255))
+        centered(d, q["q"], 420, 76)
         ring = q["pos"] if phase == "answer" else None
-        draw_grid(im, q["grid"], 4, 290, 510, 125, acc, ring=ring)
-        draw_grid(im, q["grid2"], 4, 290, 1060, 125, acc, ring=ring)
-        if phase == "think":
-            d.text((W // 2, 1670), str(n), font=font(FB, 90), fill=acc, anchor="mm")
-        else:
-            d.rounded_rectangle((240, 1620, 840, 1730), 40, fill=acc)
-            d.text((W // 2, 1675), q["a"], font=font(FB, 54), fill=bg, anchor="mm")
+        draw_grid(im, q["grid"], 4, 290, 490, 125, ring=ring, seed=1)
+        draw_grid(im, q["grid2"], 4, 290, 1040, 125, ring=ring, seed=2)
+        d = ImageDraw.Draw(im)
+        if phase == "think": pencil(d, 1650, n / T, n)
+        else: d.text((W // 2, 1660), q["a"], font=font(FHEAD, 64), fill=RED, anchor="mm")
         return im
     if q["kind"] == "wissen":
-        bg = THEMES["wissen"][0]
-        e = emoji(q["emoji"], 260); im.paste(e, (W // 2 - 130, 400), e)
-        f = font(FB, 66); lines = wrap(d, q["q"][0], f, W - 140)
+        e = emoji(q["emoji"], 240); im.paste(e, (W // 2 - 120, 390), e)
+        f = font(FHAND, 74); lines = wrap(d, q["q"][0], f, W - 240)
         for j, ln in enumerate(lines):
-            d.text((W // 2, 760 + j * 84), ln, font=f, fill=(255, 255, 255), anchor="mm")
-        y0 = 760 + len(lines) * 84 + 40
+            d.text((W // 2, 730 + j * 84), ln, font=f, fill=INK, anchor="mm")
+        y0 = 730 + len(lines) * 84 + 30
         for j, o in enumerate(q["opts"]):
-            y = y0 + j * 150; ok = phase == "answer" and j == q["ci"]
+            y = y0 + j * 140; ok = phase == "answer" and j == q["ci"]
             dim = phase == "answer" and not ok
-            fill = acc if ok else tuple(min(255, c + (12 if dim else 30)) for c in bg)
-            d.rounded_rectangle((140, y, 940, y + 120), 36, fill=fill)
-            col = bg if ok else ((150, 170, 180) if dim else (255, 255, 255))
-            d.text((200, y + 60), "ABC"[j], font=font(FB, 56), fill=acc if not ok else bg, anchor="mm")
-            of = font(FB, 52); sz = 52
-            while d.textlength(o, font=of) > 650: sz -= 3; of = font(FB, sz)
-            d.text((260, y + 60), o, font=of, fill=col, anchor="lm")
+            if ok: marker(im, (170, y + 10, 910, y + 110), hl, j); d = ImageDraw.Draw(im)
+            of = font(FHAND, 60); sz = 60
+            while d.textlength(o, font=of) > 600: sz -= 3; of = font(FHAND, sz)
+            col = (150, 155, 170) if dim else INK
+            d.text((200, y + 60), f"{'ABC'[j]})", font=font(FHEAD, 56), fill=col, anchor="lm")
+            d.text((290, y + 60), o, font=of, fill=col, anchor="lm")
+            if dim: jitter_line(d, [(285, y + 62), (300 + d.textlength(o, font=of), y + 58)], RED, 6, j)
+            if ok: tick(d, 850, y + 55, 70)
         if phase == "think":
-            d.text((W // 2, y0 + 3 * 150 + 70), str(n), font=font(FB, 100), fill=acc, anchor="mm")
+            pencil(d, y0 + 3 * 140 + 80, n / T, n)
         else:
-            wf = font(FR, 42)
-            for j, ln in enumerate(wrap(d, q["why"], wf, W - 200)):
-                d.text((W // 2, y0 + 3 * 150 + 40 + j * 56), ln, font=wf, fill=(235, 240, 245), anchor="mm")
+            wf = font(FNOTE, 60)
+            for j, ln in enumerate(wrap(d, q["why"], wf, W - 260)):
+                d.text((W // 2, y0 + 3 * 140 + 50 + j * 60), ln, font=wf, fill=RED, anchor="mm")
         return im
     if q["kind"] == "picmem":
-        bg = THEMES["picmem"][0]
         if phase == "memo":
-            centered(d, ["Merk dir die Bilder!"], 470, 80, (255, 255, 255))
-            draw_grid(im, q["grid"], 3, 165, 580, 250, acc)
-            d.text((W // 2, 1450), str(n), font=font(FB, 120), fill=(255, 255, 255), anchor="mm")
+            centered(d, ["Merk dir die Bilder!"], 470, 84)
+            draw_grid(im, q["grid"], 3, 165, 580, 250, seed=3)
+            pencil(ImageDraw.Draw(im), 1460, n / q["memo"], n)
             return im
-        centered(d, q["q"], 470, 80, (255, 255, 255))
+        centered(d, q["q"], 470, 80)
         if phase == "think":
-            draw_grid(im, q["grid"], 3, 165, 580, 250, acc, mark=q.get("mark"), hide=True)
-            d.ellipse((W//2-100, 1370, W//2+100, 1570), outline=acc, width=12)
-            d.text((W // 2, 1470), str(n), font=font(FB, 110), fill=acc, anchor="mm")
+            draw_grid(im, q["grid"], 3, 165, 580, 250, mark=q.get("mark"), hide=True, seed=3)
+            pencil(ImageDraw.Draw(im), 1460, n / T, n)
         else:
-            draw_grid(im, q["grid"], 3, 165, 580, 250, acc, mark=q.get("mark"))
-            d.rounded_rectangle((240, 1380, 840, 1580), 50, fill=acc)
-            d.text((W // 2, 1430), "LÖSUNG", font=font(FB, 44), fill=bg, anchor="mm")
-            d.text((W // 2, 1515), q["a"], font=font(FB, 80), fill=bg, anchor="mm")
+            draw_grid(im, q["grid"], 3, 165, 580, 250, mark=q.get("mark"), seed=3)
+            answer_note(ImageDraw.Draw(im), q["a"], 1470, 100)
         return im
     if phase == "memo":
-        centered(d, ["Merk dir die Zahlen!"], 600, 80, (255, 255, 255))
-        centered(d, [q["show"]], 900, 150, acc)
-        centered(d, [str(n)], 1350, 140, (255, 255, 255))
+        centered(d, ["Merk dir die Zahlen!"], 600, 84)
+        centered(d, [q["show"]], 900, 150, f=FBRAND)
+        pencil(d, 1350, n / q["memo"], n)
     else:
-        centered(d, q["q"], 800 - 70 * (len(q["q"]) - 1), 100, (255, 255, 255))
-        if phase == "think":
-            d.ellipse((W//2-130, 1200, W//2+130, 1460), outline=acc, width=14)
-            d.text((W // 2, 1330), str(n), font=font(FB, 150), fill=acc, anchor="mm")
-        else:
-            d.rounded_rectangle((190, 1180, 890, 1480), 60, fill=acc)
-            d.text((W // 2, 1250), "LÖSUNG", font=font(FB, 50), fill=THEMES[q["kind"]][0], anchor="mm")
-            d.text((W // 2, 1380), q["a"], font=font(FB, 140), fill=THEMES[q["kind"]][0], anchor="mm")
+        centered(d, q["q"], 800 - 70 * (len(q["q"]) - 1), 110, f=FBRAND if q["kind"] == "math" else None)
+        if phase == "think": pencil(d, 1330, n / T, n)
+        else: answer_note(d, q["a"], 1330)
     return im
 
 def render(q, out):

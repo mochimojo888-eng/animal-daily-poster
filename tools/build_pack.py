@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """Build the manual-upload pack for one day.
-build_pack.py YYYY-MM-DD PAGE_DIR
+build_pack.py YYYY-MM-DD PAGE_DIR [--rerender]
 Renders daily/DATE/HH.mp4 + HH.json + captions.txt in this repo, and writes PAGE_DIR/index.html
 (review page with videos, posting times, captions with Copy buttons, download links)."""
 import html, json, os, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 day, page = sys.argv[1], sys.argv[2]
 out = os.path.join(ROOT, "daily", day)
-subprocess.run([sys.executable, os.path.join(ROOT, "generator", "make_day.py"), day, out,
-                os.path.join(ROOT, "generator", "used_wissen.json")], check=True)
+if "--rerender" in sys.argv:  # same quizzes, current visual style (for a pack that is not posted yet)
+    sys.path.insert(0, os.path.join(ROOT, "generator")); import make_quiz as mq
+    for f in sorted(os.listdir(out)):
+        if f.endswith(".json"):
+            q = json.load(open(os.path.join(out, f), encoding="utf-8")); mq.render(q, os.path.join(out, f[:-5] + ".mp4"))
+else:
+    subprocess.run([sys.executable, os.path.join(ROOT, "generator", "make_day.py"), day, out,
+                    os.path.join(ROOT, "generator", "used_wissen.json")], check=True)
 names = {"math": "Kopfrechnen", "logic": "Logik", "memory": "Zahlengedächtnis", "picmem": "Bildgedächtnis",
          "diff": "Finde den Unterschied", "wissen": "Alltagswissen"}
 items = []
