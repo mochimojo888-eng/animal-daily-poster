@@ -1,7 +1,6 @@
 name: Refresh Instagram token
+# Manual only: Unified-login tokens are managed by Meta; enable a schedule only if the token turns out to expire.
 on:
-  schedule:
-    - cron: "0 3 * * 1"   # every Monday; long-lived tokens last 60 days
   workflow_dispatch:
 jobs:
   refresh:

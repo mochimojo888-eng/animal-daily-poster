@@ -3,13 +3,13 @@
 
 Queue layout: queue/YYYY-MM-DD/HH.mp4 + queue/YYYY-MM-DD/HH.json ({"caption": "..."}).
 Only approved videos are ever committed to queue/. Posted items are logged in posted.json.
-Env: IG_TOKEN (Instagram Login long-lived token), PAGES_BASE (public URL of this repo's GitHub Pages).
+Env: IG_TOKEN (Unified login token), IG_USER_ID (Instagram account id), PAGES_BASE (public URL of this repo's GitHub Pages).
 """
 import json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-API = "https://graph.instagram.com/v25.0"
+API = os.environ.get("IG_API", "https://graph.facebook.com/v25.0")  # Unified login host
 TOKEN = os.environ["IG_TOKEN"]
 BASE = os.environ["PAGES_BASE"].rstrip("/")
 LATE_LIMIT_H = 2  # skip a slot that is more than 2 h overdue instead of posting it late
@@ -31,8 +31,7 @@ def call(method, path, **params):
 
 
 def publish(video_url, caption):
-    me = call("GET", "me", fields="user_id,username")
-    ig = me.get("user_id") or me["id"]
+    ig = os.environ.get("IG_USER_ID") or call("GET", "me", fields="user_id")["user_id"]
     c = call("POST", f"{ig}/media", media_type="REELS", video_url=video_url,
              caption=caption, share_to_feed="true")["id"]
     for _ in range(30):  # up to ~10 min

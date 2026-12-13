@@ -15,6 +15,7 @@ jobs:
       - run: python post_due.py
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
           PAGES_BASE: https://mochimojo888-eng.github.io/brain-quiz-reels
       - name: Save posting log
         if: always()
