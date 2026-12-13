@@ -13,6 +13,8 @@ SLOTS = [8, 13, 20]          # Berlin posting times
 day, out = sys.argv[1], sys.argv[2]
 used_p = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "used_wissen.json")
 sigs_p = os.path.join(HERE, "used_sigs.json")
+caps_p = os.path.join(HERE, "used_captions.json")
+caps_used = set(json.load(open(caps_p, encoding="utf-8"))) if os.path.exists(caps_p) else set()
 used = set(json.load(open(used_p, encoding="utf-8"))) if os.path.exists(used_p) else set()
 sigs = set(json.load(open(sigs_p, encoding="utf-8"))) if os.path.exists(sigs_p) else set()
 mq.WISSEN[:] = [w for w in mq.WISSEN if w[1] not in used and len(w) > 5]   # only questions with a Chinese version
@@ -42,11 +44,17 @@ for i, hh in enumerate(SLOTS):
     if q["kind"] == "wissen":
         used.add(q["q"][0]); mq.WISSEN[:] = [w for w in mq.WISSEN if w[1] != q["q"][0]]
     caps = {}
+    for salt in range(200):   # captions never repeat an earlier day's text (tags aside)
+        c = {lang: (mq.set_lang(lang), mq.caption(q, salt))[1] for lang in ("de", "zh")}
+        if not any(v.split("\n\n")[0] in caps_used for v in c.values()):
+            break
+    q["cap_salt"] = salt
     for lang in ("de", "zh"):
         mq.set_lang(lang)
         mq.render(q, os.path.join(out, f"{hh:02d}_{lang}.mp4"))
-        caps[f"caption_{lang}"] = mq.caption(q)
+        caps[f"caption_{lang}"] = c[lang]; caps_used.add(c[lang].split("\n\n")[0])
     mq.set_lang("de")
     json.dump({**caps, **q}, open(os.path.join(out, f"{hh:02d}.json"), "w"), ensure_ascii=False, indent=1)
 json.dump(sorted(used), open(used_p, "w"), ensure_ascii=False, indent=0)
 json.dump(sorted(sigs), open(sigs_p, "w"), ensure_ascii=False, indent=0)
+json.dump(sorted(caps_used), open(caps_p, "w"), ensure_ascii=False, indent=0)

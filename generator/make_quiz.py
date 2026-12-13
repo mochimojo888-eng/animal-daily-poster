@@ -391,23 +391,69 @@ def render(q, out):
         "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
         "-c:a", "aac", "-b:a", "128k", "-t", str(total), "-movflags", "+faststart", out], check=True)
 
-def caption(q):
-    n = q.get("day_n", 3)
-    if LANG == "zh":
-        tags = {"math": "#心算 #数学挑战", "logic": "#逻辑推理 #找规律", "memory": "#记忆力训练 #数字记忆",
-                "picmem": "#记忆力训练 #看图记忆", "diff": "#找不同 #眼力挑战", "wissen": "#生活常识 #冷知识"}[q["kind"]]
-        head = f"🧠 每日挑战 {q['day_i']}/{n} · 难度：{LEVEL_ZH[level(q)]}\n" if "day_i" in q else ""
-        follow = "" if q.get("cta") == "follow" else f"\n每天 {n} 道新题，关注@补脑日记 🧩"
-        return f"{head}{CTAS_ZH[q.get('cta', 'comment')][1].format(n=n)}{follow}\n\n{tags} #补脑日记 #益智游戏 #脑力训练 #每日一题 #烧脑挑战"
-    tags = {"math": "#kopfrechnen #mathe", "logic": "#logikrätsel #iqtest",
-            "memory": "#gedächtnistraining #merkfähigkeit",
-            "picmem": "#gedächtnistraining #bilderrätsel",
-            "diff": "#findedenfehler #suchbild",
-            "wissen": "#allgemeinwissen #wusstestdu"}[q["kind"]]
-    head = (f"🧠 Tages-Challenge {q['day_i']}/{n} · Level: {level(q)}\n" if "day_i" in q else "")
-    hook = q.get("hook", HOOKS[0]).format(t=q.get("think", 5))
-    follow = "" if q.get("cta") == "follow" else f"\nJeden Tag {n} neue Rätsel auf @brain_quizzzz 🧩"
-    return f"{head}{hook} ⏱️\n{CTAS[q.get('cta', 'comment')][1].format(n=n)}{follow}\n\n{tags} #brainquiz #gehirnjogging #denksport #rätsel #quiz"
+# ---- captions: composed from phrase banks so no two days read the same (make_day logs them) ----
+CAP_DE = {
+ "head": ["🧠 Tages-Challenge {i}/{n} · Level: {lvl}", "Challenge {i} von {n} – Level {lvl} 🧠",
+          "Rätsel {i}/{n} für heute · {lvl} 🧩", "Heute {i}/{n} · Schwierigkeit: {lvl} 🔥",
+          "Runde {i} von {n} · Level {lvl} ⚡", "Kopf-Check {i}/{n} ({lvl}) 🧠"],
+ "teaser": {
+  "math": ["Nur im Kopf rechnen – kein Handy, kein Taschenrechner!", "Kopfrechnen unter Zeitdruck: Wie schnell bist du?",
+           "Mathe-Moment: Schaffst du's vor dem Bleistift?", "Zahlen-Sprint! Bist du schneller als die Uhr?",
+           "Einmal kurz rechnen, bitte 😅", "Wie fit ist dein Kopfrechnen heute?"],
+  "logic": ["Erkennst du das Muster?", "Welche Regel steckt dahinter? 🤔", "Logik-Check: Was kommt als Nächstes?",
+            "Muster finden, Zahl nennen – los!", "Nur für Leute, die gerne knobeln 🧩", "Die Reihe hat ein Geheimnis …"],
+  "memory": ["Wie gut ist dein Zahlengedächtnis?", "3 Sekunden merken – dann zählt's!", "Gedächtnis-Test: Bleiben die Zahlen hängen?",
+             "Kurz hinschauen, lange merken 👀", "Ziffern merken wie ein Profi?", "Dein Kurzzeitgedächtnis gegen die Uhr!"],
+  "picmem": ["Fotografisches Gedächtnis? Beweis es! 📸", "Gut aufpassen – die Bilder verschwinden gleich!", "Wie viel merkst du dir in 4 Sekunden?",
+             "Bilder-Gedächtnis-Test 👀", "Augen auf und merken!", "Hast du dir alles gemerkt?"],
+  "diff": ["Finde den Unterschied – schneller als der Bleistift!", "Ein Feld ist anders. Welches? 👀", "Adleraugen gefragt 🦅",
+           "Suchbild-Zeit! Wer findet's zuerst?", "Genau hinschauen lohnt sich 🔍", "Nur ein kleiner Unterschied …"],
+  "wissen": ["Wusstest du das? 🤓", "Alltagswissen-Check: A, B oder C?", "Klingt einfach – ist es aber nicht!",
+             "Hättest du's gewusst?", "Kleines Wissen, großer Aha-Effekt 💡", "Die Antwort überrascht viele!"]},
+ "cta": {"comment": ["Deine Antwort? Ab in die Kommentare 👇", "Schreib deine Lösung in die Kommentare ✍️", "Kommentier deine Antwort, bevor du sie siehst 👇", "Was hast du? Sag's uns unten 👇"],
+         "share": ["Schick das jemandem, der das nicht schafft 😏", "Teil das mit deinem schlausten Freund 🧠", "Markier jemanden, der das sofort weiß 👀", "Schick's an deine Rätsel-Buddys 📲"],
+         "save": ["Speicher dir das für später 📌", "Speichern und morgen nochmal testen 📌", "Zum Merken: einfach speichern 📌", "Speichern, um Freunde später zu testen 📌"],
+         "follow": ["Folge @brain_quizzzz für die tägliche Challenge 🧩", "Jeden Tag neue Rätsel – folg @brain_quizzzz 🧩", "Mehr davon? Folge @brain_quizzzz ✨", "Folge für dein tägliches Gehirnjogging 🧠"],
+         "final": ["Das war Challenge {n}/{n}! Wie viele hattest du richtig? 👇", "Letzte Runde für heute – wie viele von {n} hast du geschafft? 👇",
+                   "Finale! Schreib dein Ergebnis von heute: _/{n} 👇", "{n} von {n}? Verrat uns deinen Score 👇"]},
+ "follow": ["Jeden Tag {n} neue Rätsel auf @brain_quizzzz 🧩", "Morgen gibt's neue Rätsel – folg @brain_quizzzz!", "Täglich frisches Gehirnjogging auf @brain_quizzzz 🧠",
+            "Mehr Rätsel? @brain_quizzzz 🧩"],
+ "tags": "#fyp #foryou #fürdich #viral #reels #quiz #rätsel #denksport #gehirnjogging #brainquiz",
+ "kind_tags": {"math": "#kopfrechnen #mathe", "logic": "#logikrätsel #iqtest", "memory": "#gedächtnistraining",
+               "picmem": "#gedächtnistraining", "diff": "#findedenfehler #suchbild", "wissen": "#allgemeinwissen #wusstestdu"}}
+CAP_ZH = {
+ "head": ["🧠 每日挑战 {i}/{n} · 难度：{lvl}", "今日第 {i}/{n} 题 · {lvl} 🧩", "补脑时间到！第 {i} 题（{lvl}）⏰",
+          "今天的第 {i} 道题来啦 · 难度{lvl} ✨", "第 {i}/{n} 关 · {lvl}难度 🔥", "每日补脑 {i}/{n} · {lvl} 🧠"],
+ "teaser": {
+  "math": ["不许用计算器，心算挑战开始！", "数学好的朋友进来试试 🤔", "铅笔变短之前，你能算出来吗？", "口算速度大考验 ⏱️", "看看你的心算还在线吗？", "算对了算你厉害 😎"],
+  "logic": ["找到规律了吗？🤔", "下一个数字是多少？", "这个规律有点意思…", "考验逻辑的时刻到了 🧩", "能看出门道的都是高手", "一眼看出规律算我输"],
+  "memory": ["你的记忆力有多好？", "只看三秒，能记住吗？👀", "数字记忆小测试", "金鱼记忆还是过目不忘？🐟", "考考你的短时记忆", "记住这串数字再说！"],
+  "picmem": ["过目不忘的人请举手 🙋", "图片马上消失，记住了吗？", "四秒钟能记住多少？", "看图记忆大挑战 👀", "眼睛和脑子都别偷懒！", "你能全部记住吗？"],
+  "diff": ["找不同！比铅笔快才算赢", "有一格不一样，你发现了吗？👀", "火眼金睛来挑战 🔍", "眼力好的进来试试", "仔细看，差别很小哦", "找不同小游戏，开始！"],
+  "wissen": ["这个你知道吗？🤓", "生活小常识，A、B 还是 C？", "看着简单，其实很多人答错", "涨知识的时候到了 💡", "答对了算你厉害！", "这个答案有点意外…"]},
+ "cta": {"comment": ["你的答案是？评论区见 👇", "先别看答案，评论区写下你的选择 ✍️", "答案写在评论区，看看谁最快 👇", "你选的是哪个？评论告诉我 👇"],
+         "share": ["转给一个答不出来的朋友 😏", "分享给你最聪明的朋友试试 🧠", "@一个肯定答错的朋友 👀", "发给闺蜜/兄弟一起挑战 📲"],
+         "save": ["收藏起来，过会儿再测一次 📌", "先收藏，明天再考自己 📌", "收藏下来考考家人 📌", "码住，下次再挑战 📌"],
+         "follow": ["关注@补脑日记，每天都有新挑战 🧩", "每天三道补脑题，记得关注我 ✨", "想要更多？关注@补脑日记 🧠", "关注我，一起每天补补脑 💪"],
+         "final": ["今天的 {n} 题挑战结束！你答对了几题？👇", "最后一题啦～评论区晒出你的成绩 _/{n} 👇", "今日挑战完成！{n} 题你对了几道？👇", "收官题！你今天得了几分？👇"]},
+ "follow": ["每天 {n} 道新题，关注@补脑日记 🧩", "明天还有新题，记得来哦 ✨", "每天补一补，脑子更灵光 🧠", "关注@补脑日记，一起每天动动脑"],
+ "tags": "#解压 #烧脑 #记录 #知识以一种奇怪的方式入脑 #开心 #娱乐 #生活 #游戏 #脑洞大开",
+ "kind_tags": {}}
+
+def caption(q, salt=None):
+    import hashlib
+    n = q.get("day_n", 3); B = CAP_ZH if LANG == "zh" else CAP_DE
+    salt = q.get("cap_salt", 0) if salt is None else salt
+    seed = hashlib.sha256((LANG + json.dumps(q.get("q")) + str(q.get("day_i")) + str(salt)).encode()).hexdigest()
+    r = random.Random(seed)
+    lvl = LEVEL_ZH[level(q)] if LANG == "zh" else level(q)
+    lines = []
+    if "day_i" in q: lines.append(r.choice(B["head"]).format(i=q["day_i"], n=n, lvl=lvl))
+    lines.append(r.choice(B["teaser"][q["kind"]]))
+    lines.append(r.choice(B["cta"][q.get("cta", "comment")]).format(n=n))
+    if q.get("cta") != "follow": lines.append(r.choice(B["follow"]).format(n=n))
+    tags = " ".join(t for t in (B["kind_tags"].get(q["kind"], ""), B["tags"]) if t)
+    return "\n".join(lines) + "\n\n" + tags
 
 if __name__ == "__main__":
     out, n = sys.argv[1], int(sys.argv[2])
