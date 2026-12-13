@@ -8,7 +8,16 @@
 "Bienen kühlen ihn"
 ],
 1,
-"Im zuckerreichen, wasserarmen Honig können Bakterien nicht überleben."
+"Im zuckerreichen, wasserarmen Honig können Bakterien nicht überleben.",
+{
+"q": "为什么蜂蜜几乎不会变质？",
+"opts": [
+"里面有酒精",
+"水分少、糖分高",
+"蜜蜂给它降温"
+],
+"why": "蜂蜜糖多水少，细菌在里面活不下去。"
+}
 ],
 [
 "🍳",
@@ -19,7 +28,16 @@
 "Wasser ist leichter"
 ],
 0,
-"Das Wasser wird sofort zu Dampf, dehnt sich aus und reißt Öl mit."
+"Das Wasser wird sofort zu Dampf, dehnt sich aus und reißt Öl mit.",
+{
+"q": "为什么水滴进热油会溅得这么厉害？",
+"opts": [
+"水瞬间变成蒸汽",
+"油是酸的",
+"水比油轻"
+],
+"why": "水一下子汽化膨胀，把油一起带了出来。"
+}
 ],
 [
 "🥑",
@@ -30,7 +48,16 @@
 "In kaltem Wasser"
 ],
 1,
-"Äpfel geben das Reifegas Ethylen ab."
+"Äpfel geben das Reifegas Ethylen ab.",
+{
+"q": "怎样让生硬的牛油果熟得更快？",
+"opts": [
+"放冰箱",
+"和苹果放一起",
+"泡冷水"
+],
+"why": "苹果会释放催熟气体乙烯。"
+}
 ],
 [
 "🍌",
@@ -41,7 +68,16 @@
 "Sie trocknet aus"
 ],
 0,
-"Bananen sind tropisch – Kälte zerstört Zellen in der Schale."
+"Bananen sind tropisch – Kälte zerstört Zellen in der Schale.",
+{
+"q": "为什么香蕉放冰箱皮会变黑？",
+"opts": [
+"低温冻伤了果皮",
+"光线太少",
+"变干了"
+],
+"why": "香蕉是热带水果，低温会破坏果皮细胞。"
+}
 ],
 [
 "🪥",
@@ -52,7 +88,16 @@
 "Gar nicht"
 ],
 1,
-"Säure weicht den Zahnschmelz kurz auf – sofortiges Putzen schadet ihm."
+"Säure weicht den Zahnschmelz kurz auf – sofortiges Putzen schadet ihm.",
+{
+"q": "吃完酸的东西，什么时候刷牙最好？",
+"opts": [
+"马上刷",
+"约 30 分钟后",
+"不用刷"
+],
+"why": "酸会暂时软化牙釉质，马上刷反而伤牙。"
+}
 ],
 [
 "🥶",
@@ -63,7 +108,16 @@
 "Warm zudecken"
 ],
 1,
-"Reiben schädigt das erfrorene Gewebe zusätzlich."
+"Reiben schädigt das erfrorene Gewebe zusätzlich.",
+{
+"q": "冻伤时千万不能做什么？",
+"opts": [
+"慢慢回暖",
+"用雪搓",
+"盖上保暖"
+],
+"why": "搓揉会进一步损伤冻伤的组织。"
+}
 ],
 [
 "🍞",
@@ -74,7 +128,16 @@
 "Wegen des Lichts"
 ],
 0,
-"Bei Kühlschranktemperatur kristallisiert die Stärke besonders schnell."
+"Bei Kühlschranktemperatur kristallisiert die Stärke besonders schnell.",
+{
+"q": "为什么面包放冰箱反而更快变硬？",
+"opts": [
+"淀粉遇冷变硬",
+"吸了水",
+"因为光线"
+],
+"why": "冰箱的温度最容易让淀粉老化变硬。"
+}
 ],
 [
 "💧",
@@ -85,7 +148,16 @@
 "ca. 90 %"
 ],
 1,
-"Bei Erwachsenen sind es etwa 55 bis 60 Prozent."
+"Bei Erwachsenen sind es etwa 55 bis 60 Prozent.",
+{
+"q": "成年人身体里水大约占多少？",
+"opts": [
+"约 30%",
+"约 60%",
+"约 90%"
+],
+"why": "成年人体内水分大约占 55% 到 60%。"
+}
 ],
 [
 "⚡",
@@ -96,7 +168,16 @@
 "Auf einem Hügel"
 ],
 1,
-"Die Metallkarosserie leitet den Blitz außen herum ab."
+"Die Metallkarosserie leitet den Blitz außen herum ab.",
+{
+"q": "打雷时在户外，哪里最安全？",
+"opts": [
+"大树下",
+"汽车里",
+"山坡上"
+],
+"why": "金属车身会把雷电从外面导走。"
+}
 ],
 [
 "🔥",
@@ -107,7 +188,16 @@
 "Kräftig pusten"
 ],
 1,
-"Ohne Sauerstoff erstickt die Flamme. Wasser führt zur Fettexplosion!"
+"Ohne Sauerstoff erstickt die Flamme. Wasser führt zur Fettexplosion!",
+{
+"q": "锅里的油着火了，该怎么灭？",
+"opts": [
+"浇水",
+"盖上锅盖",
+"用力吹"
+],
+"why": "隔绝氧气火就灭了，浇水会让油爆燃！"
+}
 ],
 [
 "🌍",
@@ -118,7 +208,16 @@
 "Frankreich"
 ],
 2,
-"Dank seiner Überseegebiete kommt Frankreich auf 12 Zeitzonen."
+"Dank seiner Überseegebiete kommt Frankreich auf 12 Zeitzonen.",
+{
+"q": "哪个国家的时区最多？",
+"opts": [
+"俄罗斯",
+"美国",
+"法国"
+],
+"why": "因为海外领土，法国一共有 12 个时区。"
+}
 ],
 [
 "🍓",
@@ -129,7 +228,16 @@
 "Eine Steinfrucht"
 ],
 1,
-"Die eigentlichen Früchte sind die kleinen Nüsschen auf der Oberfläche."
+"Die eigentlichen Früchte sind die kleinen Nüsschen auf der Oberfläche.",
+{
+"q": "从植物学上看，草莓是什么？",
+"opts": [
+"浆果",
+"聚合瘦果",
+"核果"
+],
+"why": "真正的果实是表面那些小小的“籽”。"
+}
 ],
 [
 "🍌",
@@ -140,7 +248,16 @@
 "Eine Steinfrucht"
 ],
 0,
-"Botanisch gehört die Banane zu den Beeren – die Erdbeere nicht."
+"Botanisch gehört die Banane zu den Beeren – die Erdbeere nicht.",
+{
+"q": "从植物学上看，香蕉是什么？",
+"opts": [
+"浆果",
+"坚果",
+"核果"
+],
+"why": "植物学上香蕉属于浆果，草莓反而不是。"
+}
 ],
 [
 "🦈",
@@ -151,7 +268,16 @@
 "Dinosaurier"
 ],
 0,
-"Haie gibt es seit ca. 450 Mio. Jahren, Bäume seit ca. 385 Mio."
+"Haie gibt es seit ca. 450 Mio. Jahren, Bäume seit ca. 385 Mio.",
+{
+"q": "哪一个在地球上存在得更久？",
+"opts": [
+"鲨鱼",
+"树",
+"恐龙"
+],
+"why": "鲨鱼约有 4.5 亿年历史，树约 3.85 亿年。"
+}
 ],
 [
 "🐙",
@@ -162,7 +288,16 @@
 "Grün"
 ],
 1,
-"Es transportiert Sauerstoff mit Kupfer statt Eisen."
+"Es transportiert Sauerstoff mit Kupfer statt Eisen.",
+{
+"q": "章鱼的血是什么颜色？",
+"opts": [
+"红色",
+"蓝色",
+"绿色"
+],
+"why": "它靠铜而不是铁来运输氧气。"
+}
 ],
 [
 "🦒",
@@ -173,7 +308,16 @@
 "30"
 ],
 0,
-"Genau wie wir Menschen – nur ist jeder viel länger."
+"Genau wie wir Menschen – nur ist jeder viel länger.",
+{
+"q": "长颈鹿有几节颈椎？",
+"opts": [
+"7 节",
+"14 节",
+"30 节"
+],
+"why": "和人一样是 7 节，只是每节都特别长。"
+}
 ],
 [
 "🥕",
@@ -184,7 +328,16 @@
 "Blau"
 ],
 1,
-"Orange Karotten wurden erst später in den Niederlanden gezüchtet."
+"Orange Karotten wurden erst später in den Niederlanden gezüchtet.",
+{
+"q": "胡萝卜最早主要是什么颜色？",
+"opts": [
+"橙色",
+"紫色",
+"蓝色"
+],
+"why": "橙色胡萝卜是后来在荷兰培育出来的。"
+}
 ],
 [
 "🌙",
@@ -195,7 +348,16 @@
 "Die Erde verdeckt sie"
 ],
 1,
-"Er dreht sich genau einmal um sich selbst, während er die Erde umkreist."
+"Er dreht sich genau einmal um sich selbst, während er die Erde umkreist.",
+{
+"q": "为什么我们总是看到月亮的同一面？",
+"opts": [
+"月亮不自转",
+"自转和公转同步",
+"被地球挡住了"
+],
+"why": "月亮绕地球一圈，正好也自转一圈。"
+}
 ],
 [
 "☀️",
@@ -206,7 +368,16 @@
 "ca. 8 Stunden"
 ],
 1,
-"Das Licht legt rund 150 Mio. km in etwa 8 Minuten zurück."
+"Das Licht legt rund 150 Mio. km in etwa 8 Minuten zurück.",
+{
+"q": "阳光到达地球大约要多久？",
+"opts": [
+"约 8 秒",
+"约 8 分钟",
+"约 8 小时"
+],
+"why": "光走完约 1.5 亿公里大约需要 8 分钟。"
+}
 ],
 [
 "🖐️",
@@ -217,7 +388,16 @@
 "Lunge"
 ],
 1,
-"Die Haut bedeckt beim Erwachsenen etwa 1,5 bis 2 m²."
+"Die Haut bedeckt beim Erwachsenen etwa 1,5 bis 2 m².",
+{
+"q": "人体最大的器官是什么？",
+"opts": [
+"肝脏",
+"皮肤",
+"肺"
+],
+"why": "成年人的皮肤面积大约有 1.5 到 2 平方米。"
+}
 ],
 [
 "👂",
@@ -228,7 +408,16 @@
 "In der Nase"
 ],
 0,
-"Der Steigbügel im Mittelohr ist nur etwa 3 mm groß."
+"Der Steigbügel im Mittelohr ist nur etwa 3 mm groß.",
+{
+"q": "人体最小的骨头在哪里？",
+"opts": [
+"耳朵里",
+"脚趾里",
+"鼻子里"
+],
+"why": "中耳里的镫骨只有大约 3 毫米。"
+}
 ],
 [
 "🍫",
@@ -239,7 +428,16 @@
 "Wegen Fett"
 ],
 0,
-"Hunde bauen den Stoff Theobromin nur sehr langsam ab."
+"Hunde bauen den Stoff Theobromin nur sehr langsam ab.",
+{
+"q": "为什么巧克力对狗有毒？",
+"opts": [
+"因为可可碱",
+"因为糖",
+"因为脂肪"
+],
+"why": "狗分解可可碱的速度非常慢。"
+}
 ],
 [
 "🌡️",
@@ -250,7 +448,16 @@
 "100 Grad"
 ],
 1,
-"−40 °C sind genau −40 °F."
+"−40 °C sind genau −40 °F.",
+{
+"q": "摄氏度和华氏度在哪个温度相等？",
+"opts": [
+"0 度",
+"−40 度",
+"100 度"
+],
+"why": "−40 °C 正好等于 −40 °F。"
+}
 ],
 [
 "🧊",
@@ -261,7 +468,16 @@
 "Wegen Salz"
 ],
 1,
-"Wasser dehnt sich beim Gefrieren um etwa 9 % aus."
+"Wasser dehnt sich beim Gefrieren um etwa 9 % aus.",
+{
+"q": "为什么冰会浮在水面上？",
+"opts": [
+"里面有气泡",
+"密度比水小",
+"因为盐"
+],
+"why": "水结冰时体积会膨胀约 9%。"
+}
 ],
 [
 "🥚",
@@ -272,7 +488,16 @@
 "Es dreht sich"
 ],
 1,
-"Die Luftkammer im Ei wird mit der Zeit größer."
+"Die Luftkammer im Ei wird mit der Zeit größer.",
+{
+"q": "用一杯水怎么看出鸡蛋放久了？",
+"opts": [
+"沉到底",
+"浮上来",
+"会转圈"
+],
+"why": "鸡蛋里的气室会随时间变大。"
+}
 ],
 [
 "🔋",
@@ -283,7 +508,16 @@
 "Sie riechen"
 ],
 0,
-"Beschädigte Lithium-Akkus können sich entzünden – ab zur Sammelstelle."
+"Beschädigte Lithium-Akkus können sich entzünden – ab zur Sammelstelle.",
+{
+"q": "为什么充电电池不能扔进生活垃圾？",
+"opts": [
+"有起火危险",
+"太重了",
+"有异味"
+],
+"why": "破损的锂电池可能起火，要送到回收点。"
+}
 ],
 [
 "💡",
@@ -294,7 +528,16 @@
 "ca. 80–90 %"
 ],
 2,
-"Glühbirnen erzeugen vor allem Wärme statt Licht."
+"Glühbirnen erzeugen vor allem Wärme statt Licht.",
+{
+"q": "LED 灯比白炽灯大约省多少电？",
+"opts": [
+"约 20%",
+"约 50%",
+"约 80%–90%"
+],
+"why": "白炽灯的电大多变成了热而不是光。"
+}
 ],
 [
 "🌤️",
@@ -305,7 +548,16 @@
 "Die Luft ist blau"
 ],
 0,
-"Kurzwelliges blaues Licht wird an Luftteilchen am stärksten gestreut."
+"Kurzwelliges blaues Licht wird an Luftteilchen am stärksten gestreut.",
+{
+"q": "为什么天空是蓝色的？",
+"opts": [
+"蓝光散射更强",
+"反射了大海",
+"空气是蓝色的"
+],
+"why": "波长短的蓝光被空气分子散射得最厉害。"
+}
 ],
 [
 "🐧",
@@ -316,7 +568,16 @@
 "Beide abwechselnd"
 ],
 1,
-"Das Männchen wärmt das Ei rund 2 Monate auf seinen Füßen."
+"Das Männchen wärmt das Ei rund 2 Monate auf seinen Füßen.",
+{
+"q": "帝企鹅的蛋由谁来孵？",
+"opts": [
+"雌企鹅",
+"雄企鹅",
+"轮流孵"
+],
+"why": "雄企鹅把蛋放在脚上孵大约两个月。"
+}
 ],
 [
 "🦉",
@@ -327,7 +588,16 @@
 "Nur nachts"
 ],
 1,
-"Ihre Augen sind fast starr – dafür dreht sie den Kopf bis 270°."
+"Ihre Augen sind fast starr – dafür dreht sie den Kopf bis 270°.",
+{
+"q": "猫头鹰能转动眼球吗？",
+"opts": [
+"能，很灵活",
+"几乎不能",
+"只有晚上能"
+],
+"why": "它的眼球几乎固定，所以头能转 270°。"
+}
 ],
 [
 "🧼",
@@ -338,7 +608,16 @@
 "2 Minuten"
 ],
 1,
-"Erst dann entfernt die Seife die meisten Keime."
+"Erst dann entfernt die Seife die meisten Keime.",
+{
+"q": "用肥皂洗手应该洗多久？",
+"opts": [
+"约 5 秒",
+"20–30 秒",
+"2 分钟"
+],
+"why": "这样肥皂才能去掉大部分细菌。"
+}
 ],
 [
 "🍎",
@@ -349,7 +628,16 @@
 "Durch Kälte"
 ],
 0,
-"Enzyme reagieren mit Sauerstoff – Zitronensaft bremst das."
+"Enzyme reagieren mit Sauerstoff – Zitronensaft bremst das.",
+{
+"q": "切开的苹果为什么会变褐色？",
+"opts": [
+"接触了氧气",
+"因为光线",
+"因为冷"
+],
+"why": "酶和氧气发生反应，柠檬汁可以减缓。"
+}
 ],
 [
 "📅",
@@ -360,7 +648,16 @@
 "Wegen der Sommerzeit"
 ],
 1,
-"Alle 4 Jahre gleicht der 29. Februar das Viertel aus."
+"Alle 4 Jahre gleicht der 29. Februar das Viertel aus.",
+{
+"q": "为什么会有闰年？",
+"opts": [
+"因为月亮",
+"一年约 365¼ 天",
+"因为夏令时"
+],
+"why": "每 4 年多出的 2 月 29 日把那 ¼ 天补上。"
+}
 ],
 [
 "❄️",
@@ -371,7 +668,16 @@
 "Wegen des Windes"
 ],
 1,
-"Beim Gefrieren ordnen sich Wassermoleküle sechseckig an."
+"Beim Gefrieren ordnen sich Wassermoleküle sechseckig an.",
+{
+"q": "为什么雪花都有 6 个角？",
+"opts": [
+"偶然",
+"水分子排成六边形",
+"因为风"
+],
+"why": "水结冰时，分子会排列成六边形。"
+}
 ],
 [
 "🧂",
@@ -382,7 +688,16 @@
 "Salz macht die Straße rau"
 ],
 0,
-"Salzwasser gefriert erst deutlich unter 0 °C."
+"Salzwasser gefriert erst deutlich unter 0 °C.",
+{
+"q": "冬天为什么要在路上撒盐？",
+"opts": [
+"盐降低冰点",
+"盐会发热",
+"盐让路面变粗糙"
+],
+"why": "盐水要到 0 °C 以下很多才会结冰。"
+}
 ],
 [
 "🫀",
@@ -393,6 +708,15 @@
 "ca. 1 Million-mal"
 ],
 1,
-"Bei etwa 70 Schlägen pro Minute sind das rund 100.000 am Tag."
+"Bei etwa 70 Schlägen pro Minute sind das rund 100.000 am Tag.",
+{
+"q": "心脏一天大约跳多少次？",
+"opts": [
+"约 1 万次",
+"约 10 万次",
+"约 100 万次"
+],
+"why": "每分钟约 70 次，一天大约 10 万次。"
+}
 ]
 ]

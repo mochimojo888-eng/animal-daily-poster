@@ -1,5 +1,6 @@
 {
- "caption": "🧠 Tages-Challenge 7/8 · Level: leicht\nZeig, was du kannst! ⏱️\nSpeicher dir das für später 📌\nJeden Tag 8 neue Rätsel auf @brain_quizzzz 🧩\n\n#gedächtnistraining #bilderrätsel #brainquiz #gehirnjogging #denksport #rätsel #quiz",
+ "caption_de": "🧠 Tages-Challenge 3/3 · Level: leicht\nBist du heute hellwach? ⏱️\nDas war Challenge 3/3! Wie viele hattest du heute richtig? Schreib's in die Kommentare 👇\nJeden Tag 3 neue Rätsel auf @brain_quizzzz 🧩\n\n#gedächtnistraining #bilderrätsel #brainquiz #gehirnjogging #denksport #rätsel #quiz",
+ "caption_zh": "🧠 每日挑战 3/3 · 难度：简单\n今天的 3 题挑战结束！你答对了几题？写在评论区 👇\n每天 3 道新题，关注 @brain_quizzzz 🧩\n\n#记忆力训练 #看图记忆 #brainquiz #益智 #脑力训练 #每日一题 #烧脑",
  "kind": "picmem",
  "grid": [
   "🌵",
@@ -20,8 +21,8 @@
  "a_emoji": "🐸",
  "think": 5,
  "memo": 4,
- "day_i": 7,
- "day_n": 8,
- "hook": "Zeig, was du kannst!",
- "cta": "save"
+ "day_i": 3,
+ "day_n": 3,
+ "hook": "Bist du heute hellwach?",
+ "cta": "final"
 }

@@ -99,7 +99,7 @@ def gen_picmem(r):
         target = r.choice(list(PLURAL)); n = r.randint(2, 4)
         others = r.sample([e for e in EMOJI if e != target], 9 - n)
         grid = [target] * n + others; r.shuffle(grid)
-        return {"kind": "picmem", "grid": grid, "q": [f"Wie viele {PLURAL[target]} waren es?"],
+        return {"kind": "picmem", "grid": grid, "t": target, "q": [f"Wie viele {PLURAL[target]} waren es?"],
                 "a": str(n), "think": 5, "memo": 4}
     grid = r.sample(list(EMOJI), 9); pos = r.randrange(9)
     return {"kind": "picmem", "grid": grid, "mark": pos, "q": ["Was war im markierten Feld?"],
@@ -115,17 +115,27 @@ def gen_diff(r):
 
 WISSEN = json.load(open(os.path.join(HERE, "wissen.json"), encoding="utf-8"))
 def gen_wissen(r):
-    e, q, opts, k, why = r.choice(WISSEN)
+    w = r.choice(WISSEN); e, q, opts, k, why = w[:5]
     return {"kind": "wissen", "emoji": e, "q": [q], "opts": opts, "ci": k, "a": opts[k],
-            "why": why, "think": 7, "ans": 6}
+            "why": why, "think": 7, "ans": 6, "zh": w[5] if len(w) > 5 else None}
+
+def is_cjk(text): return any(ord(c) >= 0x2E80 for c in str(text))
+
+def latin(text, f):
+    """Digits/Latin-only text always uses the Latin hand font (the Chinese font's Latin glyphs are odd)."""
+    return FONT_DE if not is_cjk(text) else f
 
 def wrap(d, text, f, maxw):
     lines, cur = [], ""
-    for w in text.split():
-        t = (cur + " " + w).strip()
+    for w in (list(text) if is_cjk(text) else text.split()):
+        t = (cur + w) if is_cjk(text) else (cur + " " + w).strip()
         if d.textlength(t, font=f) <= maxw: cur = t
         else: lines.append(cur); cur = w
-    return lines + [cur]
+    lines.append(cur)
+    for i in range(1, len(lines)):   # Chinese: never start a line with punctuation
+        while lines[i] and lines[i][0] in "？，。！：、）%":
+            lines[i - 1] += lines[i][0]; lines[i] = lines[i][1:]
+    return [l for l in lines if l]
 
 # ---- "Karoheft" look: German squared school paper, marker highlighter, pencil timer, red teacher pen ----
 FHEAD = os.path.join(HERE, "fonts", "PatrickHand.ttf")  # one hand-written family everywhere
@@ -171,26 +181,27 @@ def marker(im, box, color, seed):
     im.paste(Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB"))
 
 def base(kind):
-    if kind not in _BASE:
+    if (LANG, kind) not in _BASE:
         im = Image.new("RGB", (W, H), PAPER); d = ImageDraw.Draw(im)
         for x in range(0, W, 45): d.line((x, 0, x, H), fill=GRIDC, width=2)
         for y in range(0, H, 45): d.line((0, y, W, y), fill=GRIDC, width=2)
         d.line((92, 0, 92, H), fill=MARGIN, width=4); d.line((W - 92, 0, W - 92, H), fill=MARGIN, width=4)
-        bf = font(FHEAD, 42); lp = 62; x0 = 118   # brand, small, top left inside the margin
+        bf = font(FONT_DE, 42); lp = 62; x0 = 118   # brand, small, top left inside the margin
         im.paste(logo(lp), (x0, 78), logo(lp))
         d.text((x0 + lp + 12, 109), "Brain Quiz", font=bf, fill=INK, anchor="lm")
-        lf = font(FHAND, 64); lw = d.textlength(LABEL[kind], font=lf)
+        lab = (LABEL_ZH if LANG == "zh" else LABEL)[kind]
+        lf = font(FHAND, 64); lw = d.textlength(lab, font=lf)
         marker(im, (W / 2 - lw / 2 - 26, 238, W / 2 + lw / 2 + 26, 318), HIGHLIGHT[kind], len(kind))
         d = ImageDraw.Draw(im)
-        d.text((W // 2, 278), LABEL[kind], font=lf, fill=INK, anchor="mm")
-        d.text((W // 2, 1856), HANDLE, font=font(FHEAD, 44), fill=RED, anchor="mm")
-        _BASE[kind] = im
-    return _BASE[kind].copy(), HIGHLIGHT[kind]
+        d.text((W // 2, 278), lab, font=lf, fill=INK, anchor="mm")
+        d.text((W // 2, 1856), HANDLE, font=font(FONT_DE, 44), fill=RED, anchor="mm")
+        _BASE[(LANG, kind)] = im
+    return _BASE[(LANG, kind)].copy(), HIGHLIGHT[kind]
 
 def centered(d, lines, y, size, fill=INK, f=None):
     for i, ln in enumerate(lines):
-        sz = size; ff = font(f or FHAND, sz)
-        while d.textlength(ln, font=ff) > W - 230: sz -= 4; ff = font(f or FHAND, sz)
+        fp = latin(ln, f or FHAND); sz = size; ff = font(fp, sz)
+        while d.textlength(ln, font=ff) > W - 230: sz -= 4; ff = font(fp, sz)
         d.text((W // 2, y + i * int(size * 1.25)), ln, font=ff, fill=fill, anchor="mm")
 
 def pencil(d, cy, frac, n):
@@ -203,7 +214,7 @@ def pencil(d, cy, frac, n):
     tx = x0 + 66 + body
     d.polygon([(tx, cy - 26), (tx + 70, cy), (tx, cy + 26)], fill=(238, 205, 160))
     d.polygon([(tx + 46, cy - 9), (tx + 70, cy), (tx + 46, cy + 9)], fill=INK)
-    d.text((W // 2 + full // 2 + 100, cy), str(n), font=font(FHEAD, 104), fill=INK, anchor="mm")
+    d.text((W // 2 + full // 2 + 100, cy), str(n), font=font(FONT_DE, 104), fill=INK, anchor="mm")
 
 def draw_grid(im, grid, cols, x0, y0, cell, mark=None, hide=False, ring=None, seed=0):
     d = ImageDraw.Draw(im); px = int(cell * 0.70)
@@ -219,7 +230,7 @@ def draw_grid(im, grid, cols, x0, y0, cell, mark=None, hide=False, ring=None, se
             hand_ring(d, (x - 14, y - 14, x + cell + 14, y + cell + 14), RED, 11, seed + i)
 
 def answer_note(d, text, cy, size=120):
-    FA = FHEAD
+    FA = latin(text, FHEAD)
     f = font(FA, size); w = d.textlength(text, font=f)
     while w > 700: size -= 8; f = font(FA, size); w = d.textlength(text, font=f)
     d.text((W // 2, cy), text, font=f, fill=RED, anchor="mm")
@@ -239,7 +250,7 @@ def frame(q, phase, n=None):
         return im
     if q["kind"] == "wissen":
         e = emoji(q["emoji"], 250); im.paste(e, (W // 2 - 125, 430), e)
-        f = font(FHAND, 86); lines = wrap(d, q["q"][0], f, W - 240)
+        f = font(FHAND, 86 if LANG == "de" else 72); lines = wrap(d, q["q"][0], f, W - 240)
         for j, ln in enumerate(lines):
             d.text((W // 2, 780 + j * 96), ln, font=f, fill=INK, anchor="mm")
         y0 = 780 + len(lines) * 96 + 10
@@ -247,22 +258,22 @@ def frame(q, phase, n=None):
             y = y0 + j * 140; ok = phase == "answer" and j == q["ci"]
             dim = phase == "answer" and not ok
             if ok: marker(im, (170, y + 10, 910, y + 110), hl, j); d = ImageDraw.Draw(im)
-            of = font(FHAND, 74); sz = 74
-            while d.textlength(o, font=of) > 600: sz -= 3; of = font(FHAND, sz)
+            op = latin(o, FHAND); of = font(op, 74 if op == FONT_DE else 64); sz = of.size
+            while d.textlength(o, font=of) > 600: sz -= 3; of = font(op, sz)
             col = (178, 182, 192) if dim else INK
-            d.text((190, y + 60), f"{'ABC'[j]})", font=font(FHEAD, 74), fill=col, anchor="lm")
+            d.text((190, y + 60), f"{'ABC'[j]})", font=font(FONT_DE, 74), fill=col, anchor="lm")
             d.text((280, y + 60), o, font=of, fill=col, anchor="lm")
             if ok: tick(d, 850, y + 55, 70)
         if phase == "think":
             pencil(d, y0 + 3 * 140 + 80, n / T, n)
         else:
-            wf = font(FNOTE, 62)
+            wf = font(FNOTE, 62 if LANG == "de" else 52)
             for j, ln in enumerate(wrap(d, q["why"], wf, W - 260)):
                 d.text((W // 2, y0 + 3 * 140 + 55 + j * 66), ln, font=wf, fill=RED, anchor="mm")
         return im
     if q["kind"] == "picmem":
         if phase == "memo":
-            centered(d, ["Merk dir die Bilder!"], 480, 90)
+            centered(d, ["记住这些图片！" if LANG == "zh" else "Merk dir die Bilder!"], 480, 90)
             draw_grid(im, q["grid"], 3, 165, 580, 250, seed=3)
             pencil(ImageDraw.Draw(im), 1460, n / q["memo"], n)
             return im
@@ -275,7 +286,7 @@ def frame(q, phase, n=None):
             answer_note(ImageDraw.Draw(im), q["a"], 1470, 100)
         return im
     if phase == "memo":
-        centered(d, ["Merk dir die Zahlen!"], 700, 90)
+        centered(d, ["记住这些数字！" if LANG == "zh" else "Merk dir die Zahlen!"], 700, 90)
         centered(d, [q["show"]], 900, 170)
         pencil(d, 1180, n / q["memo"], n)
     else:
@@ -284,6 +295,44 @@ def frame(q, phase, n=None):
         else: answer_note(d, q["a"], 1180)
     return im
 
+# ---- language layer: quizzes are generated once (German data) and rendered in "de" or "zh" ----
+LANG = "de"
+FONT_DE = FHEAD
+FONT_ZH = os.path.join(HERE, "fonts", "ZCOOLKuaiLe.ttf")
+LABEL_ZH = {"math": "心算", "logic": "逻辑推理", "memory": "数字记忆", "picmem": "图片记忆",
+            "diff": "找不同", "wissen": "生活常识"}
+EMOJI_ZH = {"🍎": "苹果", "🍌": "香蕉", "🍇": "葡萄", "🍓": "草莓", "🐶": "小狗", "🐱": "小猫", "🐸": "青蛙",
+            "🦊": "狐狸", "🚗": "汽车", "🚲": "自行车", "⚽": "足球", "🎸": "吉他", "🌙": "月亮", "⭐": "星星",
+            "🔑": "钥匙", "🎈": "气球", "🍕": "披萨", "🌵": "仙人掌", "🐢": "乌龟", "🍋": "柠檬"}
+LEVEL_ZH = {"leicht": "简单", "mittel": "中等", "Genie": "天才"}
+CTAS_ZH = {"comment": ("你的答案？写在评论区！", "你的答案是？写在评论区 👇"),
+           "share": ("转给一个答不出来的朋友！", "转给一个答不出来的朋友 😏"),
+           "save": ("收藏起来，过会儿再测一次！", "收藏起来，过会儿再测一次 📌"),
+           "follow": ("关注我，每天都有新挑战！", "关注 @brain_quizzzz，每天都有新挑战 🧩"),
+           "final": ("今天 {n} 题你答对了几题？", "今天的 {n} 题挑战结束！你答对了几题？写在评论区 👇")}
+
+def set_lang(lang):
+    global LANG, FHEAD, FHAND, FNOTE
+    LANG = lang; FHEAD = FHAND = FNOTE = FONT_ZH if lang == "zh" else FONT_DE
+
+def localize(q):
+    """Return the quiz with its visible text in the current language."""
+    if LANG != "zh": return q
+    import re
+    z = dict(q); k = q["kind"]; t = q["q"][0]
+    if k == "logic": z["q"] = ["下一个数是？"] + q["q"][1:]
+    elif k == "memory":
+        m = re.findall(r"\d+", t)
+        z["q"] = [f"第 {m[0]} 位和第 {m[1]} 位数字之和是？"] if t.startswith("Summe") else [f"第 {m[0]} 位数字是几？"]
+    elif k == "picmem":
+        if "t" in q: z["q"] = [f"刚才有几个{EMOJI_ZH[q['t']]}？"]
+        else: z["q"] = ["标记的格子里是什么？"]; z["a"] = EMOJI_ZH[q["a_emoji"]]
+    elif k == "diff":
+        r_, c_ = re.findall(r"\d+", q["a"]); z["q"] = ["哪一格不一样？"]; z["a"] = f"第 {r_} 行，第 {c_} 列"
+    elif k == "wissen" and q.get("zh"):
+        zz = q["zh"]; z.update(q=[zz["q"]], opts=zz["opts"], a=zz["opts"][q["ci"]], why=zz["why"])
+    return z
+
 HOOKS = ["Schaffst du das in {t} Sekunden?", "Nur für schnelle Köpfe!", "Kurz das Hirn einschalten …",
          "Bist du heute hellwach?", "Gar nicht so leicht …", "Zeig, was du kannst!", "Bereit? Los geht's!",
          "Na, wie fit ist dein Kopf heute?"]
@@ -291,8 +340,8 @@ CTAS = {"comment": ("Deine Antwort? Ab in die Kommentare!", "Deine Antwort? Ab i
         "share": ("Schick das jemandem, der das nicht schafft!", "Schick das jemandem, der das nicht schafft 😏"),
         "save": ("Speichern und später nochmal testen!", "Speicher dir das für später 📌"),
         "follow": ("Folge für die tägliche Challenge!", "Folge @brain_quizzzz für die tägliche Challenge 🧩"),
-        "final": ("Wie viele von 8 hattest du heute richtig?",
-                  "Das war Challenge 8/8! Wie viele hattest du heute richtig? Schreib's in die Kommentare 👇")}
+        "final": ("Wie viele von {n} hattest du heute richtig?",
+                  "Das war Challenge {n}/{n}! Wie viele hattest du heute richtig? Schreib's in die Kommentare 👇")}
 
 def level(q):
     if q["kind"] in ("picmem", "diff"): return "leicht"
@@ -303,15 +352,23 @@ def level(q):
 def overlay(im, q, k):
     """Hook for the first 2 seconds, then the daily-challenge tag; rotating call to action at the bottom."""
     d = ImageDraw.Draw(im)
+    if LANG == "zh":   # Chinese set: no hook line, just the challenge tag
+        if "day_i" in q:
+            d.text((W // 2, 362), f"每日挑战 {q['day_i']}/{q['day_n']}  ·  难度：{LEVEL_ZH[level(q)]}",
+                   font=font(FHAND, 44), fill=(90, 96, 115), anchor="mm")
+        d.text((W // 2, 1790), CTAS_ZH[q.get("cta", "comment")][0].format(n=q.get("day_n", 3)),
+               font=font(FHAND, 54), fill=INK, anchor="mm")
+        return im
     if k < 2:
         d.text((W // 2, 362), q.get("hook", HOOKS[0]).format(t=q.get("think", 5)), font=font(FHEAD, 52), fill=RED, anchor="mm")
     elif "day_i" in q:
         d.text((W // 2, 362), f"Tages-Challenge {q['day_i']}/{q['day_n']}  ·  Level: {level(q)}",
                font=font(FHAND, 44), fill=(90, 96, 115), anchor="mm")
-    d.text((W // 2, 1790), CTAS[q.get("cta", "comment")][0], font=font(FHAND, 54), fill=INK, anchor="mm")
+    d.text((W // 2, 1790), CTAS[q.get("cta", "comment")][0].format(n=q.get("day_n", 3)), font=font(FHAND, 54), fill=INK, anchor="mm")
     return im
 
 def render(q, out):
+    q = localize(q)
     tmp = tempfile.mkdtemp(); segs = []
     def add(im, dur):
         overlay(im, q, len(segs))
@@ -334,15 +391,22 @@ def render(q, out):
         "-c:a", "aac", "-b:a", "128k", "-t", str(total), "-movflags", "+faststart", out], check=True)
 
 def caption(q):
+    n = q.get("day_n", 3)
+    if LANG == "zh":
+        tags = {"math": "#心算 #数学挑战", "logic": "#逻辑推理 #找规律", "memory": "#记忆力训练 #数字记忆",
+                "picmem": "#记忆力训练 #看图记忆", "diff": "#找不同 #眼力挑战", "wissen": "#生活常识 #冷知识"}[q["kind"]]
+        head = f"🧠 每日挑战 {q['day_i']}/{n} · 难度：{LEVEL_ZH[level(q)]}\n" if "day_i" in q else ""
+        follow = "" if q.get("cta") == "follow" else f"\n每天 {n} 道新题，关注 @brain_quizzzz 🧩"
+        return f"{head}{CTAS_ZH[q.get('cta', 'comment')][1].format(n=n)}{follow}\n\n{tags} #brainquiz #益智 #脑力训练 #每日一题 #烧脑"
     tags = {"math": "#kopfrechnen #mathe", "logic": "#logikrätsel #iqtest",
             "memory": "#gedächtnistraining #merkfähigkeit",
             "picmem": "#gedächtnistraining #bilderrätsel",
             "diff": "#findedenfehler #suchbild",
             "wissen": "#allgemeinwissen #wusstestdu"}[q["kind"]]
-    head = (f"🧠 Tages-Challenge {q['day_i']}/{q['day_n']} · Level: {level(q)}\n" if "day_i" in q else "")
+    head = (f"🧠 Tages-Challenge {q['day_i']}/{n} · Level: {level(q)}\n" if "day_i" in q else "")
     hook = q.get("hook", HOOKS[0]).format(t=q.get("think", 5))
-    follow = "" if q.get("cta") == "follow" else "\nJeden Tag 8 neue Rätsel auf @brain_quizzzz 🧩"
-    return f"{head}{hook} ⏱️\n{CTAS[q.get('cta', 'comment')][1]}{follow}\n\n{tags} #brainquiz #gehirnjogging #denksport #rätsel #quiz"
+    follow = "" if q.get("cta") == "follow" else f"\nJeden Tag {n} neue Rätsel auf @brain_quizzzz 🧩"
+    return f"{head}{hook} ⏱️\n{CTAS[q.get('cta', 'comment')][1].format(n=n)}{follow}\n\n{tags} #brainquiz #gehirnjogging #denksport #rätsel #quiz"
 
 if __name__ == "__main__":
     out, n = sys.argv[1], int(sys.argv[2])
