@@ -129,9 +129,9 @@ def wrap(d, text, f, maxw):
     return lines + [cur]
 
 # ---- "Karoheft" look: German squared school paper, marker highlighter, pencil timer, red teacher pen ----
-FHEAD = os.path.join(HERE, "fonts", "PermanentMarker.ttf")
+FHEAD = os.path.join(HERE, "fonts", "PatrickHand.ttf")  # one hand-written family everywhere
 FHAND = os.path.join(HERE, "fonts", "PatrickHand.ttf")
-FNOTE = os.path.join(HERE, "fonts", "Caveat.ttf")
+FNOTE = FHEAD
 PAPER, GRIDC, MARGIN, INK, RED = (248, 246, 238), (199, 216, 233), (232, 128, 128), (28, 35, 64), (208, 36, 36)
 HIGHLIGHT = {"math": (255, 226, 70), "logic": (140, 230, 160), "memory": (255, 160, 205),
              "picmem": (255, 186, 110), "diff": (140, 205, 255), "wissen": (200, 180, 255)}
@@ -177,7 +177,7 @@ def base(kind):
         for x in range(0, W, 45): d.line((x, 0, x, H), fill=GRIDC, width=2)
         for y in range(0, H, 45): d.line((0, y, W, y), fill=GRIDC, width=2)
         d.line((92, 0, 92, H), fill=MARGIN, width=4); d.line((W - 92, 0, W - 92, H), fill=MARGIN, width=4)
-        bf = font(FHEAD, 62); tw = d.textlength("Brain Quiz", font=bf); lp = 104
+        bf = font(FHEAD, 76); tw = d.textlength("Brain Quiz", font=bf); lp = 104
         x0 = int(W / 2 - (lp + 22 + tw) / 2)
         im.paste(logo(lp), (x0, 96), logo(lp))
         d.text((x0 + lp + 22, 150), "Brain Quiz", font=bf, fill=INK, anchor="lm")
@@ -205,7 +205,7 @@ def pencil(d, cy, frac, n):
     tx = x0 + 66 + body
     d.polygon([(tx, cy - 26), (tx + 70, cy), (tx, cy + 26)], fill=(238, 205, 160))
     d.polygon([(tx + 46, cy - 9), (tx + 70, cy), (tx + 46, cy + 9)], fill=INK)
-    d.text((W // 2 + full // 2 + 100, cy), str(n), font=font(FBRAND, 96), fill=INK, anchor="mm")
+    d.text((W // 2 + full // 2 + 100, cy), str(n), font=font(FHEAD, 104), fill=INK, anchor="mm")
 
 def draw_grid(im, grid, cols, x0, y0, cell, mark=None, hide=False, ring=None, seed=0):
     d = ImageDraw.Draw(im); px = int(cell * 0.70)
@@ -221,7 +221,7 @@ def draw_grid(im, grid, cols, x0, y0, cell, mark=None, hide=False, ring=None, se
             hand_ring(d, (x - 14, y - 14, x + cell + 14, y + cell + 14), RED, 11, seed + i)
 
 def answer_note(d, text, cy, size=120):
-    FA = FBRAND if any(c.isdigit() for c in text) else FHEAD
+    FA = FHEAD
     f = font(FA, size); w = d.textlength(text, font=f)
     while w > 700: size -= 8; f = font(FA, size); w = d.textlength(text, font=f)
     d.text((W // 2, cy), text, font=f, fill=RED, anchor="mm")
@@ -231,7 +231,7 @@ def answer_note(d, text, cy, size=120):
 def frame(q, phase, n=None):
     im, hl = base(q["kind"]); d = ImageDraw.Draw(im); T = q.get("think", 5)
     if q["kind"] == "diff":
-        centered(d, q["q"], 445, 72)
+        centered(d, q["q"], 450, 86)
         ring = q["pos"] if phase == "answer" else None
         draw_grid(im, q["grid"], 4, 290, 510, 125, ring=ring, seed=1)
         draw_grid(im, q["grid2"], 4, 290, 1055, 125, ring=ring, seed=2)
@@ -240,36 +240,35 @@ def frame(q, phase, n=None):
         else: d.text((W // 2, 1660), q["a"], font=font(FHEAD, 64), fill=RED, anchor="mm")
         return im
     if q["kind"] == "wissen":
-        e = emoji(q["emoji"], 240); im.paste(e, (W // 2 - 120, 390), e)
-        f = font(FHAND, 74); lines = wrap(d, q["q"][0], f, W - 240)
+        e = emoji(q["emoji"], 250); im.paste(e, (W // 2 - 125, 430), e)
+        f = font(FHAND, 86); lines = wrap(d, q["q"][0], f, W - 240)
         for j, ln in enumerate(lines):
-            d.text((W // 2, 730 + j * 84), ln, font=f, fill=INK, anchor="mm")
-        y0 = 730 + len(lines) * 84 + 30
+            d.text((W // 2, 780 + j * 96), ln, font=f, fill=INK, anchor="mm")
+        y0 = 780 + len(lines) * 96 + 10
         for j, o in enumerate(q["opts"]):
             y = y0 + j * 140; ok = phase == "answer" and j == q["ci"]
             dim = phase == "answer" and not ok
             if ok: marker(im, (170, y + 10, 910, y + 110), hl, j); d = ImageDraw.Draw(im)
-            of = font(FHAND, 60); sz = 60
+            of = font(FHAND, 74); sz = 74
             while d.textlength(o, font=of) > 600: sz -= 3; of = font(FHAND, sz)
-            col = (150, 155, 170) if dim else INK
-            d.text((200, y + 60), f"{'ABC'[j]})", font=font(FHEAD, 56), fill=col, anchor="lm")
-            d.text((290, y + 60), o, font=of, fill=col, anchor="lm")
-            if dim: jitter_line(d, [(285, y + 62), (300 + d.textlength(o, font=of), y + 58)], RED, 6, j)
+            col = (178, 182, 192) if dim else INK
+            d.text((190, y + 60), f"{'ABC'[j]})", font=font(FHEAD, 74), fill=col, anchor="lm")
+            d.text((280, y + 60), o, font=of, fill=col, anchor="lm")
             if ok: tick(d, 850, y + 55, 70)
         if phase == "think":
             pencil(d, y0 + 3 * 140 + 80, n / T, n)
         else:
-            wf = font(FNOTE, 60)
+            wf = font(FNOTE, 62)
             for j, ln in enumerate(wrap(d, q["why"], wf, W - 260)):
-                d.text((W // 2, y0 + 3 * 140 + 50 + j * 60), ln, font=wf, fill=RED, anchor="mm")
+                d.text((W // 2, y0 + 3 * 140 + 55 + j * 66), ln, font=wf, fill=RED, anchor="mm")
         return im
     if q["kind"] == "picmem":
         if phase == "memo":
-            centered(d, ["Merk dir die Bilder!"], 470, 84)
+            centered(d, ["Merk dir die Bilder!"], 480, 90)
             draw_grid(im, q["grid"], 3, 165, 580, 250, seed=3)
             pencil(ImageDraw.Draw(im), 1460, n / q["memo"], n)
             return im
-        centered(d, q["q"], 470, 80)
+        centered(d, q["q"], 480, 86)
         if phase == "think":
             draw_grid(im, q["grid"], 3, 165, 580, 250, mark=q.get("mark"), hide=True, seed=3)
             pencil(ImageDraw.Draw(im), 1460, n / T, n)
@@ -278,13 +277,13 @@ def frame(q, phase, n=None):
             answer_note(ImageDraw.Draw(im), q["a"], 1470, 100)
         return im
     if phase == "memo":
-        centered(d, ["Merk dir die Zahlen!"], 600, 84)
-        centered(d, [q["show"]], 900, 150, f=FBRAND)
-        pencil(d, 1350, n / q["memo"], n)
+        centered(d, ["Merk dir die Zahlen!"], 700, 90)
+        centered(d, [q["show"]], 900, 170)
+        pencil(d, 1180, n / q["memo"], n)
     else:
-        centered(d, q["q"], 800 - 70 * (len(q["q"]) - 1), 110, f=FBRAND if q["kind"] == "math" else None)
-        if phase == "think": pencil(d, 1330, n / T, n)
-        else: answer_note(d, q["a"], 1330)
+        centered(d, q["q"], 860 - 70 * (len(q["q"]) - 1), 120 if q["kind"] == "math" else 100, f=None)
+        if phase == "think": pencil(d, 1180, n / T, n)
+        else: answer_note(d, q["a"], 1180)
     return im
 
 HOOKS = ["Schaffst du das in {t} Sekunden?", "Nur für schnelle Köpfe!", "Kurz das Hirn einschalten …",
@@ -307,11 +306,11 @@ def overlay(im, q, k):
     """Hook for the first 2 seconds, then the daily-challenge tag; rotating call to action at the bottom."""
     d = ImageDraw.Draw(im)
     if k < 2:
-        d.text((W // 2, 356), q.get("hook", HOOKS[0]).format(t=q.get("think", 5)), font=font(FHEAD, 46), fill=RED, anchor="mm")
+        d.text((W // 2, 362), q.get("hook", HOOKS[0]).format(t=q.get("think", 5)), font=font(FHEAD, 52), fill=RED, anchor="mm")
     elif "day_i" in q:
-        d.text((W // 2, 356), f"Tages-Challenge {q['day_i']}/{q['day_n']}  ·  Level: {level(q)}",
-               font=font(FHAND, 44), fill=INK, anchor="mm")
-    d.text((W // 2, 1790), CTAS[q.get("cta", "comment")][0], font=font(FHAND, 46), fill=INK, anchor="mm")
+        d.text((W // 2, 362), f"Tages-Challenge {q['day_i']}/{q['day_n']}  ·  Level: {level(q)}",
+               font=font(FHAND, 50), fill=INK, anchor="mm")
+    d.text((W // 2, 1790), CTAS[q.get("cta", "comment")][0], font=font(FHAND, 54), fill=INK, anchor="mm")
     return im
 
 def render(q, out):
