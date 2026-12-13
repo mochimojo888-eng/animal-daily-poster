@@ -188,13 +188,14 @@ def base(kind):
         d.line((92, 0, 92, H), fill=MARGIN, width=4); d.line((W - 92, 0, W - 92, H), fill=MARGIN, width=4)
         bf = font(FONT_DE, 42); lp = 62; x0 = 118   # brand, small, top left inside the margin
         im.paste(logo(lp), (x0, 78), logo(lp))
-        d.text((x0 + lp + 12, 109), "Brain Quiz", font=bf, fill=INK, anchor="lm")
+        if LANG == "zh": bf = font(FONT_ZH, 40)   # Chinese set (Xiaohongshu account)
+        d.text((x0 + lp + 12, 109), "@补脑日记" if LANG == "zh" else "Brain Quiz", font=bf, fill=INK, anchor="lm")
         lab = (LABEL_ZH if LANG == "zh" else LABEL)[kind]
         lf = font(FHAND, 64); lw = d.textlength(lab, font=lf)
         marker(im, (W / 2 - lw / 2 - 26, 238, W / 2 + lw / 2 + 26, 318), HIGHLIGHT[kind], len(kind))
         d = ImageDraw.Draw(im)
         d.text((W // 2, 278), lab, font=lf, fill=INK, anchor="mm")
-        d.text((W // 2, 1856), HANDLE, font=font(FONT_DE, 44), fill=RED, anchor="mm")
+        if LANG != "zh": d.text((W // 2, 1856), HANDLE, font=font(FONT_DE, 44), fill=RED, anchor="mm")
         _BASE[(LANG, kind)] = im
     return _BASE[(LANG, kind)].copy(), HIGHLIGHT[kind]
 
@@ -308,7 +309,7 @@ LEVEL_ZH = {"leicht": "简单", "mittel": "中等", "Genie": "天才"}
 CTAS_ZH = {"comment": ("你的答案？写在评论区！", "你的答案是？写在评论区 👇"),
            "share": ("转给一个答不出来的朋友！", "转给一个答不出来的朋友 😏"),
            "save": ("收藏起来，过会儿再测一次！", "收藏起来，过会儿再测一次 📌"),
-           "follow": ("关注我，每天都有新挑战！", "关注 @brain_quizzzz，每天都有新挑战 🧩"),
+           "follow": ("关注我，每天都有新挑战！", "关注@补脑日记，每天都有新挑战 🧩"),
            "final": ("今天 {n} 题你答对了几题？", "今天的 {n} 题挑战结束！你答对了几题？写在评论区 👇")}
 
 def set_lang(lang):
@@ -396,8 +397,8 @@ def caption(q):
         tags = {"math": "#心算 #数学挑战", "logic": "#逻辑推理 #找规律", "memory": "#记忆力训练 #数字记忆",
                 "picmem": "#记忆力训练 #看图记忆", "diff": "#找不同 #眼力挑战", "wissen": "#生活常识 #冷知识"}[q["kind"]]
         head = f"🧠 每日挑战 {q['day_i']}/{n} · 难度：{LEVEL_ZH[level(q)]}\n" if "day_i" in q else ""
-        follow = "" if q.get("cta") == "follow" else f"\n每天 {n} 道新题，关注 @brain_quizzzz 🧩"
-        return f"{head}{CTAS_ZH[q.get('cta', 'comment')][1].format(n=n)}{follow}\n\n{tags} #brainquiz #益智 #脑力训练 #每日一题 #烧脑"
+        follow = "" if q.get("cta") == "follow" else f"\n每天 {n} 道新题，关注@补脑日记 🧩"
+        return f"{head}{CTAS_ZH[q.get('cta', 'comment')][1].format(n=n)}{follow}\n\n{tags} #补脑日记 #益智游戏 #脑力训练 #每日一题 #烧脑挑战"
     tags = {"math": "#kopfrechnen #mathe", "logic": "#logikrätsel #iqtest",
             "memory": "#gedächtnistraining #merkfähigkeit",
             "picmem": "#gedächtnistraining #bilderrätsel",
