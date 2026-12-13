@@ -176,10 +176,9 @@ def base(kind):
         for x in range(0, W, 45): d.line((x, 0, x, H), fill=GRIDC, width=2)
         for y in range(0, H, 45): d.line((0, y, W, y), fill=GRIDC, width=2)
         d.line((92, 0, 92, H), fill=MARGIN, width=4); d.line((W - 92, 0, W - 92, H), fill=MARGIN, width=4)
-        bf = font(FHEAD, 56); tw = d.textlength("Brain Quiz", font=bf); lp = 84   # brand, top right
-        x0 = int(W - 120 - tw - 16 - lp)
-        im.paste(logo(lp), (x0, 70), logo(lp))
-        d.text((x0 + lp + 16, 112), "Brain Quiz", font=bf, fill=INK, anchor="lm")
+        bf = font(FHEAD, 42); lp = 62; x0 = 118   # brand, small, top left inside the margin
+        im.paste(logo(lp), (x0, 78), logo(lp))
+        d.text((x0 + lp + 12, 109), "Brain Quiz", font=bf, fill=INK, anchor="lm")
         lf = font(FHAND, 64); lw = d.textlength(LABEL[kind], font=lf)
         marker(im, (W / 2 - lw / 2 - 26, 238, W / 2 + lw / 2 + 26, 318), HIGHLIGHT[kind], len(kind))
         d = ImageDraw.Draw(im)
@@ -308,7 +307,7 @@ def overlay(im, q, k):
         d.text((W // 2, 362), q.get("hook", HOOKS[0]).format(t=q.get("think", 5)), font=font(FHEAD, 52), fill=RED, anchor="mm")
     elif "day_i" in q:
         d.text((W // 2, 362), f"Tages-Challenge {q['day_i']}/{q['day_n']}  ·  Level: {level(q)}",
-               font=font(FHAND, 50), fill=INK, anchor="mm")
+               font=font(FHAND, 44), fill=(90, 96, 115), anchor="mm")
     d.text((W // 2, 1790), CTAS[q.get("cta", "comment")][0], font=font(FHAND, 54), fill=INK, anchor="mm")
     return im
 
