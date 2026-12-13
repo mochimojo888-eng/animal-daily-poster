@@ -1,7 +1,6 @@
 name: Post due Reels
+# Auto-posting is paused: the account owner uploads manually. Re-add a schedule here to turn it back on.
 on:
-  schedule:
-    - cron: "1 * * * *"   # every hour; the script posts only at 08-22 Berlin slots that have an approved video
   workflow_dispatch:
 concurrency: { group: post, cancel-in-progress: false }
 permissions: { contents: write }

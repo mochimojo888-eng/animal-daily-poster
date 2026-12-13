@@ -9,3 +9,6 @@ Pages URL: https://mochimojo888-eng.github.io/brain-quiz-reels (set in post.yml)
 
 ## Generator
 `python generator/make_day.py YYYY-MM-DD queue/YYYY-MM-DD generator/used_wissen.json` renders a day's 8 videos (needs ffmpeg + Pillow).
+
+## Manual posting (current mode)
+Auto-posting is paused. Each evening `python tools/build_pack.py YYYY-MM-DD PAGE_DIR` renders the next day's 8 videos to `daily/YYYY-MM-DD/` (videos, `captions.txt`) for manual upload.
