@@ -52,8 +52,7 @@ def check_account():
     return ig
 
 
-def publish(path, caption):
-    ig = check_account()
+def publish(ig, path, caption):
     c = call("POST", f"{ig}/media", media_type="REELS", upload_type="resumable",
              caption=caption, share_to_feed="true", is_ai_generated="true")["id"]
     body = open(path, "rb").read()
@@ -103,11 +102,12 @@ def main():
         if digest in posted_hashes:
             print("already posted this exact file, skipping", key); log[key] = {"skipped": "duplicate", "sha256": digest}; continue
         meta = json.load(open(os.path.join(folder, f[:-4] + ".json"), encoding="utf-8"))
+        ig = check_account()  # verify the account before anything is locked or uploaded
         # lock before publishing, so a crash or retry can never post the same video twice
         log[key] = {"sha256": digest, "status": "publishing", "at": now.isoformat()}
         json.dump(log, open(logp, "w"), indent=1)
         print("publishing", key)
-        log[key]["id"] = publish(path, meta["caption"]); log[key]["status"] = "published"
+        log[key]["id"] = publish(ig, path, meta["caption"]); log[key]["status"] = "published"
         print("published media id", log[key]["id"])
         break  # one post per run, never a burst
     json.dump(log, open(logp, "w"), indent=1)
