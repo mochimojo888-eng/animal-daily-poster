@@ -18,6 +18,7 @@ VER = "v25.0"
 API = f"https://graph.facebook.com/{VER}"
 RUPLOAD = f"https://rupload.facebook.com/ig-api-upload/{VER}"
 HERE = os.path.dirname(os.path.abspath(__file__))
+EXPECTED_USERNAME = "tiny_quiet_life"  # hard whitelist: never post to any other account
 LATE_LIMIT_MIN = 90   # a slot more than 90 min overdue is skipped, never posted late
 MIN_GAP_H = 3         # never two posts closer than this
 
@@ -43,8 +44,16 @@ def call(method, path, **params):
     sys.exit(f"giving up on {path}")
 
 
-def publish(path, caption):
+def check_account():
     ig = os.environ["IG_USER_ID"]
+    name = call("GET", ig, fields="username").get("username")
+    if name != EXPECTED_USERNAME:
+        sys.exit(f"ABORT: IG_USER_ID {ig} is @{name}, not @{EXPECTED_USERNAME}; nothing posted")
+    return ig
+
+
+def publish(path, caption):
+    ig = check_account()
     c = call("POST", f"{ig}/media", media_type="REELS", upload_type="resumable",
              caption=caption, share_to_feed="true", is_ai_generated="true")["id"]
     body = open(path, "rb").read()
