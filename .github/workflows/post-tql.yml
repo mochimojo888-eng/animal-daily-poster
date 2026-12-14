@@ -1,0 +1,28 @@
+name: Post @tiny_quiet_life Reels
+# Slots 07:10, 11:36, 19:18 Berlin. Cron is UTC, so each slot is listed for winter (UTC+1) and summer (UTC+2);
+# the script posts only what is due and not yet posted, so the extra run does nothing.
+on:
+  schedule:
+    - cron: "10 5,6 * * *"
+    - cron: "36 9,10 * * *"
+    - cron: "18 17,18 * * *"
+  workflow_dispatch:
+concurrency: { group: post-tql, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python tql/post_due.py
+        env:
+          IG_TOKEN: ${{ secrets.TQL_IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.TQL_IG_USER_ID }}
+      - name: Save posting log
+        if: always()
+        run: |
+          git config user.name "tql-bot"; git config user.email "actions@users.noreply.github.com"
+          git add tql/posted.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "log tql posts" && git push)
