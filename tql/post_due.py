@@ -3,7 +3,8 @@
 
 Queue: tql/queue/YYYY-MM-DD/HHMM.mp4 + HHMM.json ({"caption": "..."}).
 Only videos the owner approved are committed to the queue. Posted items are logged in tql/posted.json.
-Every Reel is published with Meta's AI label (is_ai_generated=true).
+Every Reel is published with Meta's AI label (is_ai_generated=true), then the same video is shared
+to the Story (also AI-labelled; skip one with "story": false in its json; a Story failure never undoes the Reel).
 Upload uses the resumable endpoint, so no public hosting of the video is needed.
 Safety (anti-spam): at most ONE post per run, at least MIN_GAP_H hours after the previous post, no catch-up
 bursts (a missed slot is skipped, not posted later), every file is identified by its SHA-256 and never posted
@@ -52,9 +53,8 @@ def check_account():
     return ig
 
 
-def publish(ig, path, caption):
-    c = call("POST", f"{ig}/media", media_type="REELS", upload_type="resumable",
-             caption=caption, share_to_feed="true", is_ai_generated="true")["id"]
+def upload_and_publish(ig, path, **container):
+    c = call("POST", f"{ig}/media", upload_type="resumable", **container)["id"]
     body = open(path, "rb").read()
     req = urllib.request.Request(f"{RUPLOAD}/{c}", data=body, method="POST", headers={
         "Authorization": f"OAuth {os.environ['IG_TOKEN']}", "offset": "0", "file_size": str(len(body))})
@@ -73,6 +73,20 @@ def publish(ig, path, caption):
     else:
         sys.exit(f"container {c} not ready in time")
     return call("POST", f"{ig}/media_publish", creation_id=c)["id"]
+
+
+def publish(ig, path, caption):
+    return upload_and_publish(ig, path, media_type="REELS", caption=caption,
+                              share_to_feed="true", is_ai_generated="true")
+
+
+def publish_story(ig, path):
+    """Share the same video to the Story, also with the AI label. A failure here never undoes the Reel."""
+    try:
+        return upload_and_publish(ig, path, media_type="STORIES", is_ai_generated="true"), None
+    except SystemExit as e:
+        print("story not posted:", e)
+        return None, str(e)[:300]
 
 
 def main():
@@ -109,6 +123,11 @@ def main():
         print("publishing", key)
         log[key]["id"] = publish(ig, path, meta["caption"]); log[key]["status"] = "published"
         print("published media id", log[key]["id"])
+        json.dump(log, open(logp, "w"), indent=1)
+        if meta.get("story", True):  # same video as a Story right after the Reel
+            sid, err = publish_story(ig, path)
+            log[key]["story_id" if sid else "story_error"] = sid or err
+            print("story", sid or "failed")
         break  # one post per run, never a burst
     json.dump(log, open(logp, "w"), indent=1)
 
