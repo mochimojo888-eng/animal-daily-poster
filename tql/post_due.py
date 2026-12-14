@@ -5,9 +5,12 @@ Queue: tql/queue/YYYY-MM-DD/HHMM.mp4 + HHMM.json ({"caption": "..."}).
 Only videos the owner approved are committed to the queue. Posted items are logged in tql/posted.json.
 Every Reel is published with Meta's AI label (is_ai_generated=true).
 Upload uses the resumable endpoint, so no public hosting of the video is needed.
+Safety (anti-spam): at most ONE post per run, at least MIN_GAP_H hours after the previous post, no catch-up
+bursts (a missed slot is skipped, not posted later), every file is identified by its SHA-256 and never posted
+twice, transient API errors retry with exponential backoff, and the container is created only at publish time.
 Env: IG_TOKEN (Unified-login access token for the account), IG_USER_ID (Instagram account id).
 """
-import json, os, sys, time, urllib.parse, urllib.request
+import hashlib, json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -15,7 +18,8 @@ VER = "v25.0"
 API = f"https://graph.facebook.com/{VER}"
 RUPLOAD = f"https://rupload.facebook.com/ig-api-upload/{VER}"
 HERE = os.path.dirname(os.path.abspath(__file__))
-LATE_LIMIT_MIN = 120  # a slot more than 2 h overdue is skipped instead of posted late
+LATE_LIMIT_MIN = 90   # a slot more than 90 min overdue is skipped, never posted late
+MIN_GAP_H = 3         # never two posts closer than this
 
 
 def call(method, path, **params):
@@ -24,11 +28,19 @@ def call(method, path, **params):
     url = f"{API}/{path}"
     req = urllib.request.Request(url + "?" + data.decode()) if method == "GET" else \
         urllib.request.Request(url, data=data, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        sys.exit(f"API error {e.code} on {path}: {e.read().decode()[:500]}")
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode()[:500]
+            if e.code < 500 and e.code != 429:
+                sys.exit(f"API error {e.code} on {path}: {body}")  # client error: retrying won't help
+            print(f"transient {e.code} on {path}, retry {attempt + 1}")
+        except urllib.error.URLError as e:
+            print(f"network error on {path}: {e}, retry {attempt + 1}")
+        time.sleep(15 * 2 ** attempt)  # 15, 30, 60, 120, 240 s
+    sys.exit(f"giving up on {path}")
 
 
 def publish(path, caption):
@@ -64,6 +76,10 @@ def main():
     logp = os.path.join(HERE, "posted.json")
     log = json.load(open(logp)) if os.path.exists(logp) else {}
     mins_now = now.hour * 60 + now.minute
+    posted_hashes = {v["sha256"] for v in log.values() if isinstance(v, dict) and "sha256" in v}
+    last = max((v["at"] for v in log.values() if isinstance(v, dict) and "at" in v), default=None)
+    if last and (now - datetime.fromisoformat(last)).total_seconds() < MIN_GAP_H * 3600:
+        print("last post was less than", MIN_GAP_H, "h ago; waiting"); return
     for f in sorted(os.listdir(folder)):
         if not f.endswith(".mp4"):
             continue
@@ -73,11 +89,18 @@ def main():
             continue
         if mins_now - slot > LATE_LIMIT_MIN:
             print("skipping overdue", key); log[key] = "skipped-overdue"; continue
+        path = os.path.join(folder, f)
+        digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        if digest in posted_hashes:
+            print("already posted this exact file, skipping", key); log[key] = {"skipped": "duplicate", "sha256": digest}; continue
         meta = json.load(open(os.path.join(folder, f[:-4] + ".json"), encoding="utf-8"))
-        print("publishing", key)
-        log[key] = publish(os.path.join(folder, f), meta["caption"])
-        print("published media id", log[key])
+        # lock before publishing, so a crash or retry can never post the same video twice
+        log[key] = {"sha256": digest, "status": "publishing", "at": now.isoformat()}
         json.dump(log, open(logp, "w"), indent=1)
+        print("publishing", key)
+        log[key]["id"] = publish(path, meta["caption"]); log[key]["status"] = "published"
+        print("published media id", log[key]["id"])
+        break  # one post per run, never a burst
     json.dump(log, open(logp, "w"), indent=1)
 
 
