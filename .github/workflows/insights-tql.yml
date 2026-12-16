@@ -1,0 +1,24 @@
+name: Snapshot @tiny_quiet_life insights
+# Read-only stats for the reviews. Runs every Monday ~07:23 Berlin and on demand.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+concurrency: { group: post-tql, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python tql/insights.py
+        env:
+          IG_TOKEN: ${{ secrets.TQL_IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.TQL_IG_USER_ID }}
+      - name: Save snapshot
+        run: |
+          git config user.name "tql-bot"; git config user.email "actions@users.noreply.github.com"
+          git add tql/insights
+          git diff --cached --quiet || (git commit -m "tql insights snapshot" && git pull --rebase && git push)
