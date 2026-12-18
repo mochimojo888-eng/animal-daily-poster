@@ -8,10 +8,13 @@ description: 用户发来复古小动物图片后，用标准模版 v2 出德语
 ## 步骤
 1. 存图：`vintage-animals/images/NN_week <周一>/vNNN_<动物>.png`（名字和 scenes.json 的 video 一致）。图里如果有字/水印，先 `tools/clean_images.py` 去掉（images/ 里的图应该都是干净的）。
 2. 依赖：ffmpeg、Pillow、`pip install rembg onnxruntime rapidocr_onnxruntime`。
-3. 每周的渲染参数在 `video/batches/render_<周一>.py`（J 字典：text_src_y、ambient、fx、head/pivot/body/eye）。新的一周照上一周的脚本复制一份，从 `weekly/<周一>.json` 读文字。
-4. 预览：`cd video && V2_PREVIEW=1 python3 batches/v2.py batches/render_<周一>.py de <seq...>`，看 `/tmp/v2prev` 的眼睛位置检查图，眼睛坐标不对就改 `batches/v2_overrides.py`。
-5. 正式出片：`python3 batches/v2.py batches/render_<周一>.py de` 和 `... zh`。
+3. 参数：所有周共用一个脚本 `video/batches/render_week.py`，每周只有一个参数文件 `weekly/<周一>.render.json`（每张图的 head/pivot/body/eye/eye2 坐标、ambient、fx、可选 music、lines_de/lines_zh、week）。不再复制每周的渲染脚本。
+   - 先自动起草：`python3 video/batches/render_week.py <周一> --init`（用 rembg 估身体框和头；文字从 weekly/<周一>.json 来；背景动态按 video_fx 的关键词）
+   - 看 `/tmp/render_check/*.jpg`：绿框 = 身体（必须框住所有动物），红圈 = 头。背景杂（车、器材、家具）时自动框常常不准，要手动改
+   - 眼睛不会自动标：`V2_PREVIEW=1 python3 video/batches/render_week.py <周一> de <编号>` 出预览和 `/tmp/v2prev/*_eye.jpg`，核对后写进 render.json，最后删掉 "auto"
+4. 正式出片：`python3 video/batches/render_week.py <周一> de` 然后 `... zh`（可加编号或视频名只出几条）。替换/加帖也写进它所在周的 render.json（`week` 字段指向原来的周文件夹）。
    输出：`Video_DE/NN_week <周一>/vNNN_<动物>.mp4 + .png`（封面），`Video_CN/...` 同名。
+5. 旧的 `render_<周一>.py` 只留着备查；前四周的参数已经转进各周的 render.json（第 4 周已验证出的命令完全一致）。
 6. 自检（每条抽 0.0 s、1.0 s、3.0 s 三帧，拼一张图自己看）：
    - 文字完整、在动物上方的干净背景里，德语最多 3 行，没有出框
    - 整张原图清晰，没有模糊块；背景不跟着动物动
