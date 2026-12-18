@@ -5,11 +5,11 @@ description: 记录 @tiny_quiet_life 的发布结果（把用户 Mac 上 run_pos
 
 # 发布状态和日历
 
-## 同步发帖结果
-用户贴来 run_post.sh 的输出时：
-1. 从输出里找每条的 Reel id、Story id、时间、状态。
-2. 写进仓库 `tql/posted.json`：键 `YYYY-MM-DD/HHMM.mp4`，值 `{"sha256", "status": "published", "at", "id", "story_id"}`（sha256 用队列里那个 mp4 算）。
-3. 提交到开发分支并开 PR（或并进当前 PR），请用户合并。
+## 发帖结果怎么回到 GitHub（用户 2026-12-18 选定）
+- 用户 Mac 上的 `~/ig-post/run_post.sh`（副本 `/mnt/project-files/meta-app/run_post.sh`）每次发完，用 `~/ig-check/.env` 里的 GH_TOKEN（只管这个仓库、Contents 读写的 fine-grained token）把本地 posted.json 合并进 main 的 `tql/posted.json`，并写 `tql/mac_last_run.txt`。只有变化时才提交。
+- 定时任务「IG 发布检查 @tiny_quiet_life（只读 GitHub）」（trig_013R5feU4ZZLW5XSt7vwSi4R，柏林 8:37/11:37/12:37/16:37/18:37/19:37/23:37）检查刚过 40–130 分钟的时段，推送 ✅/⚠️/❌，并刷新日历。**云端绝不调用 Meta API**。
+- 发帖时间表变了，要同步改这个任务的检查时间。
+- 用户手动贴来输出时：照旧把 Reel id / Story id 写进 `tql/posted.json`（键 `YYYY-MM-DD/HHMM.mp4`，值 sha256/status/at/id/story_id）。
 
 ## 发布日历
 - 页面源文件：`/mnt/project-files/vintage-animals/calendar/index.html`（ITEMS 是快照）
