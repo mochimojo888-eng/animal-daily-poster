@@ -10,6 +10,7 @@ Upload uses the resumable endpoint, so no public hosting of the video is needed.
 Safety (anti-spam): at most ONE post per run, at least MIN_GAP_H hours after the previous post, no catch-up
 bursts (a missed slot is skipped, not posted later), every file is identified by its SHA-256 and never posted
 twice, transient API errors retry with exponential backoff, and the container is created only at publish time.
+Reel cover = the frame at COVER_MS (default 3000 ms, override per post with "cover_ms" in the json).
 Env: IG_TOKEN (Unified-login access token for the account), IG_USER_ID (Instagram account id).
 """
 import hashlib, json, os, sys, time, urllib.parse, urllib.request
@@ -76,8 +77,11 @@ def upload_and_publish(ig, path, **container):
     return call("POST", f"{ig}/media_publish", creation_id=c)["id"]
 
 
-def publish(ig, path, caption):
-    return upload_and_publish(ig, path, media_type="REELS", caption=caption,
+COVER_MS = 3000  # cover frame: by 3 s all caption lines are on screen (template v2 reveals them by ~1.8 s)
+
+
+def publish(ig, path, caption, cover_ms=COVER_MS):
+    return upload_and_publish(ig, path, media_type="REELS", caption=caption, thumb_offset=str(cover_ms),
                               share_to_feed="true", is_ai_generated="true")
 
 
@@ -123,7 +127,7 @@ def main():
         json.dump(log, open(logp, "w"), indent=1)
         print("publishing", key)
         if meta.get("reel", True):
-            log[key]["id"] = publish(ig, path, meta["caption"]); log[key]["status"] = "published"
+            log[key]["id"] = publish(ig, path, meta["caption"], meta.get("cover_ms", COVER_MS)); log[key]["status"] = "published"
             print("published media id", log[key]["id"])
             json.dump(log, open(logp, "w"), indent=1)
         else:  # Story-only item
