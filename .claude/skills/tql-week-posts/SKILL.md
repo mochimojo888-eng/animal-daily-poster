@@ -18,7 +18,7 @@ description: 把用户确认的点子写成一周的 post：Midjourney prompt、
 5. 发文档链接给用户，提醒出图后发回来（下一步 `tql-render`）。
 
 ## 最常出错的点
-- prompt 开头 "a realistic, cute, chubby, fluffy baby [ANIMAL]"；衣服 "a plain [color] cropped knit sweater"，最多一个小配饰；颜色一周内轮换，不要总是白/奶油
+- prompt 开头 "a realistic, cute, chubby, fluffy baby [ANIMAL]"；小动物是拟人的；衣服随季节和场景变，以短款为主（如 "a [color] cropped knit sweater"），可以加帽子、围巾等配饰（用户 2026-12-18）；颜色一周内轮换，不要总是白/奶油
 - 不写 simple、super、Kodak/Portra、pale wall；[SPACE] 写具体真实背景
 - 图里不放文字，只有 @ 水印（中文版 @咪酱，德语版 @tiny_quiet_life，右边靠近右下）；两版 prompt 只差水印
 - 画面文字：中文一句约 15–20 字；德语 ≤ 10 词

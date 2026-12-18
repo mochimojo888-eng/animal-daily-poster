@@ -11,7 +11,7 @@ description: Tiny Quiet Life 复古小动物账号（IG @tiny_quiet_life + 中�
 - IG 只发 @tiny_quiet_life，只用它自己的 Business Portfolio "Tiny Quiet Life" 和它的 token；绝不碰用户的商业账号（mochi_mojo_88 / mochimojo_official）或其他 Portfolio。
 - 任何内容进发布队列之前都要用户确认；PR 由用户合并。
 - 不绕开防 spam 规则（每次只发一条、间隔 ≥ 2.5 h、漏发不补、AI 标签必开）。
-- 不抄参考账号 @Elowenn 的画面；不在画面里放胶卷品牌字样。
+- 不在画面里放胶卷品牌字样。
 - 规则以 `/mnt/project-files/vintage-animals/template.md` 为准；用户新定的规则当场写进 template.md（以及对应脚本默认值），不只写在聊天里。
 
 ## 用哪个 skill
