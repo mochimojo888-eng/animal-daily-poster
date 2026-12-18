@@ -5,7 +5,7 @@ description: 给 Tiny Quiet Life 复古小动物账号构思新内容（周主�
 
 # 构思（复古小动物 @tiny_quiet_life / @咪酱）
 
-产出：每次 14 条点子（用户 2026-12-18 定）的清单给用户挑，确认后的点子记进点子库。这一步**不写 prompt**；写 prompt 用 `tql-week-posts`。
+产出：每次 21 条点子（用户 2026-12-18 定，正好排满一周）的清单给用户挑，确认后的点子记进点子库。这一步**不写 prompt**；写 prompt 用 `tql-week-posts`。
 
 ## 资料
 - 点子库：`/mnt/project-files/vintage-animals/ideas/bank.json`，工具 `ideas/idea_bank.py`（用法见文件头）
