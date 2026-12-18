@@ -23,4 +23,6 @@ description: 用户发来复古小动物图片后，用标准模版 v2 出德语
 ## 单条修正（v2_overrides.py）
 - `nohead`：头不动；`nohead` + `nobreath`：只眨眼；`dy`：文字上下微调（负数往上）
 - `eye` / `eye2`：原图比例坐标 "x,y,r"，`None` = 没有这只眼；`blink: "warp"`
+- 两只动物：body 区域要框住两只，否则第二只（eye2）不眨眼（眨眼只画在动作区域里）
+- 方形原图的中文视频：`frame_y_zh` 约 0.115，自动值会把第一行推出画面
 - 以后的新规则直接改 v2.py 默认值，同时更新 template.md「视频模版 v2」
