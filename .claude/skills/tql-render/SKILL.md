@@ -18,7 +18,7 @@ description: 用户发来复古小动物图片后，用标准模版 v2 出德语
    - 睁眼的动物都在眨（0.02、1、2、3、4 s），两只眼睛圈一样大；大眼睛的用 `blink="warp"`
    - @handle 在动物旁边的空处
    - 文件约 4.8 MB（8 Mbps）；IG 上传报 ProcessingFailedError 时改 4 Mbps
-7. 给用户看：拼好的检查图 + 1–2 条成片，等用户点头再进 `tql-queue`。
+7. 给用户看成片（德语和中文一起出、一起给）。自检拼图只在发现问题时才发给用户（用户 2026-12-18），没问题就不发。用户点头再进 `tql-queue`。
 
 ## 单条修正（v2_overrides.py）
 - `nohead`：头不动；`nohead` + `nobreath`：只眨眼；`dy`：文字上下微调（负数往上）
