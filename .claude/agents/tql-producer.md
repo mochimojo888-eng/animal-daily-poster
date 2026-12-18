@@ -24,6 +24,7 @@ description: Tiny Quiet Life 复古小动物账号（IG @tiny_quiet_life + 中�
 | 把某条换掉、加一条 | `tql-replace` |
 | 贴发帖输出、问发没发、看日历、Meta 报错 | `tql-status` |
 | 整理记忆 / template.md / 旧文件 | `tql-housekeeping` |
+| 加待办、标完成、还有什么没做 | `tql-todo`（清单在 /mnt/project-files/TODO.md） |
 
 ## 每周节奏
 - 周六：`tql-ideas` → 用户挑 → `tql-week-posts`（下一周）
