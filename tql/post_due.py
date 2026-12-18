@@ -10,6 +10,7 @@ Upload uses the resumable endpoint, so no public hosting of the video is needed.
 Safety (anti-spam): at most ONE post per run, at least MIN_GAP_H hours after the previous post, no catch-up
 bursts (a missed slot is skipped, not posted later), every file is identified by its SHA-256 and never posted
 twice, transient API errors retry with exponential backoff, and the container is created only at publish time.
+Each upload that Meta rejects is retried once with the 5 Mbps copy HHMM_5m.mp4 (if queued); the Story uses that copy first.
 Reel cover = the frame at COVER_MS (default 3000 ms, override per post with "cover_ms" in the json).
 Env: IG_TOKEN (Unified-login access token for the account), IG_USER_ID (Instagram account id).
 """
@@ -55,7 +56,13 @@ def check_account():
     return ig
 
 
-def upload_and_publish(ig, path, **container):
+def fallback_of(path):
+    """The 5 Mbps copy next to the queued video (HHMM_5m.mp4), used when the 8 Mbps upload fails (user 2026-12-18)."""
+    fb = path[:-4] + "_5m.mp4"
+    return fb if os.path.exists(fb) else None
+
+
+def upload_once(ig, path, **container):
     c = call("POST", f"{ig}/media", upload_type="resumable", **container)["id"]
     body = open(path, "rb").read()
     req = urllib.request.Request(f"{RUPLOAD}/{c}", data=body, method="POST", headers={
@@ -64,17 +71,35 @@ def upload_and_publish(ig, path, **container):
         with urllib.request.urlopen(req, timeout=300) as r:
             print("upload:", r.read().decode()[:200])
     except urllib.error.HTTPError as e:
-        sys.exit(f"upload error {e.code}: {e.read().decode()[:500]}")
+        raise RuntimeError(f"upload error {e.code}: {e.read().decode()[:500]}")
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"upload network error: {e}")
     for _ in range(30):  # up to ~10 min of processing
         time.sleep(20)
         st = call("GET", c, fields="status_code,status")
         if st.get("status_code") == "FINISHED":
             break
         if st.get("status_code") in ("ERROR", "EXPIRED"):
-            sys.exit(f"container {c} failed: {st}")
+            raise RuntimeError(f"container {c} failed: {st}")
     else:
-        sys.exit(f"container {c} not ready in time")
+        raise RuntimeError(f"container {c} not ready in time")
     return call("POST", f"{ig}/media_publish", creation_id=c)["id"]
+
+
+def upload_and_publish(ig, path, **container):
+    """Upload the 8 Mbps video; if Meta rejects it (e.g. ProcessingFailedError on a slow upload), retry once with
+    the 5 Mbps copy (a new container). Exits only when both fail."""
+    try:
+        return upload_once(ig, path, **container)
+    except RuntimeError as e:
+        fb = fallback_of(path)
+        if not fb:
+            sys.exit(str(e))
+        print(f"{e}\nretrying with the 5 Mbps copy {os.path.basename(fb)}")
+        try:
+            return upload_once(ig, fb, **container)
+        except RuntimeError as e2:
+            sys.exit(f"5 Mbps copy failed too: {e2}")
 
 
 COVER_MS = 3000  # cover frame: by 3 s all caption lines are on screen (template v2 reveals them by ~1.8 s)
@@ -87,8 +112,8 @@ def publish(ig, path, caption, cover_ms=COVER_MS):
 
 def publish_story(ig, path):
     """Share the same video to the Story, also with the AI label. A failure here never undoes the Reel."""
-    try:
-        return upload_and_publish(ig, path, media_type="STORIES", is_ai_generated="true"), None
+    try:   # stories failed at 8 Mbps before (2026-12-18), so they go straight to the 5 Mbps copy when there is one
+        return upload_and_publish(ig, fallback_of(path) or path, media_type="STORIES", is_ai_generated="true"), None
     except SystemExit as e:
         print("story not posted:", e)
         return None, str(e)[:300]
@@ -108,7 +133,7 @@ def main():
     if last and (now - datetime.fromisoformat(last)).total_seconds() < MIN_GAP_H * 3600:
         print("last post was less than", MIN_GAP_H, "h ago; waiting"); return
     for f in sorted(os.listdir(folder)):
-        if not f.endswith(".mp4"):
+        if not f.endswith(".mp4") or f.endswith("_5m.mp4"):  # _5m = 5 Mbps fallback copy, not its own post
             continue
         key = f"{day}/{f}"
         slot = int(f[:2]) * 60 + int(f[2:4])
