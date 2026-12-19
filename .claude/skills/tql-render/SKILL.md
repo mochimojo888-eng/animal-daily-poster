@@ -9,9 +9,14 @@ description: 用户发来复古小动物图片后，用标准模版 v2 出德语
 1. 存图：`vintage-animals/images/NN_week <周一>/vNNN_<动物>.png`（名字和 scenes.json 的 video 一致）。图里如果有字/水印，先 `tools/clean_images.py` 去掉（images/ 里的图应该都是干净的）。
 2. 依赖：ffmpeg、Pillow、`pip install rembg onnxruntime rapidocr_onnxruntime`。
 3. 参数：所有周共用一个脚本 `video/batches/render_week.py`，每周只有一个参数文件 `weekly/<周一>.render.json`（每张图的 head/pivot/body/eye/eye2 坐标、ambient、fx、可选 music、lines_de/lines_zh、week）。不再复制每周的渲染脚本。
-   - 先自动起草：`python3 video/batches/render_week.py <周一> --init`（用 rembg 估身体框和头；文字从 weekly/<周一>.json 来；背景动态按 video_fx 的关键词）
-   - 看 `/tmp/render_check/*.jpg`：绿框 = 身体（必须框住所有动物），红圈 = 头。背景杂（车、器材、家具）时自动框常常不准，要手动改
-   - 眼睛不会自动标：`V2_PREVIEW=1 python3 video/batches/render_week.py <周一> de <编号>` 出预览和 `/tmp/v2prev/*_eye.jpg`，核对后写进 render.json，最后删掉 "auto"
+   - **手动标坐标**（用户 2026-12-19：自动起草 `--init` 的框不准，动起来会变形，不再使用）。看原图，逐个写进 render.json（都是原图比例 0–1）：
+     - head：头的圆心 + 半径 "x,y,r"；pivot：脖子转动的支点 "x,y"
+     - body：动作区域 "x0,y0,x1,y1"，**只框小动物的身体**，所有动物都要在框里，不要框背景和周边物品（用户 2026-12-19）
+     - 道具（凳子、碗、杯子、纸、面包、秤……）挡在框里或被 rembg 当成前景时，在 v2_overrides.py 加 `cut`（矩形列表，原图比例），把它们从会动的区域里挖掉
+   - 动作框核对：`python3 video/batches/body_check.py <周一> [视频名]` → `/tmp/body_check/<周一>.jpg`：绿框 = body，红色 = 真正会动的部分（rembg 动物轮廓 ∩ 框 − cut），紫框 = cut，黄圈 = 头，青点 = 支点。红色只能落在动物身上，每只动物都要有红色；不对就改了再看
+     - eye / eye2：睁着的眼睛 "x,y,r"，闭眼的不标
+   - **眼睛必须精准**（用户 2026-12-19）：`python3 video/batches/eye_check.py <周一> [视频名]` 出放大 6 倍的眼睛核对图 `/tmp/eye_check/<周一>.jpg`（红圈 = 眨眼范围，绿十字 = 圆心）。十字要在瞳孔正中，红圈正好盖住整只眼睛，不能偏到毛上或眼角。偏了就改坐标再出一次核对图，对准了才出片。成片再抽眨眼前后几帧（0.9–1.1 s）放大看一次
+   - 核对：`V2_PREVIEW=1 python3 video/batches/render_week.py <周一> de <编号>`，看 `/tmp/v2prev/*_eye.jpg`（眼睛圈）和预览视频（头和身体动得自然、不拉扯帽子/道具）。头上有高帽子、头贴着别的动物或道具时，用 `nohead`
 4. 正式出片：`python3 video/batches/render_week.py <周一> de` 然后 `... zh`（可加编号或视频名只出几条）。替换/加帖也写进它所在周的 render.json（`week` 字段指向原来的周文件夹）。
    输出：`Video_DE/NN_week <周一>/vNNN_<动物>.mp4 + .png`（封面），`Video_CN/...` 同名。
    德语默认 1:1（1080×1080，字号 42，用户 2026-12-19）；只有要旧的竖版时才加 `V2_FORMAT=tall`（输出 `_916.mp4`）。
@@ -19,7 +24,7 @@ description: 用户发来复古小动物图片后，用标准模版 v2 出德语
 6. 自检（每条抽 0.0 s、1.0 s、3.0 s 三帧，拼一张图自己看）：
    - 文字完整、在动物上方的干净背景里，德语最多 3 行，没有出框
    - 整张原图清晰，没有模糊块；背景不跟着动物动
-   - 睁眼的动物都在眨（0.02、1、2、3、4 s），两只眼睛圈一样大；大眼睛的用 `blink="warp"`
+   - 睁眼的动物都在眨（0.02、1、2、3、4 s），眨眼正好落在眼睛上（eye_check.py 核对图），两只眼睛圈一样大；大眼睛的用 `blink="warp"`
    - @handle 在动物旁边的空处
    - 文件约 4.8 MB（8 Mbps）；IG 上传报 ProcessingFailedError 时改 4 Mbps
 7. 给用户看成片（德语和中文一起出、一起给）。自检拼图只在发现问题时才发给用户（用户 2026-12-18），没问题就不发。用户点头再进 `tql-queue`。
