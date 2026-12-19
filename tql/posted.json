@@ -18,5 +18,24 @@
   "at": "2026-12-16T19:42:09.448875+01:00",
   "id": "18135213934864962",
   "story_id": "18122770489792228"
+ },
+ "2026-12-17/1815.mp4": {
+  "sha256": "eb0a9c52baea7d59e879aac60edd1903d793bca15f2138f6c16c2394b15e36ab",
+  "status": "publishing",
+  "at": "2026-12-17T18:25:51.326489+01:00"
+ },
+ "2026-12-18/1842.mp4": {
+  "sha256": "8639754ffb1f282f8048da4a5a5643823183c07398af86262a19ff35849adbe8",
+  "status": "published",
+  "at": "2026-12-18T18:43:05.578587+01:00",
+  "id": "18144052168630053",
+  "story_error": "upload error 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
+ },
+ "2026-12-19/1012.mp4": {
+  "sha256": "a19a346cb85b0e7a9875aa4782144b9cc4dd7d89f32f2d56836a008758b04293",
+  "status": "published",
+  "at": "2026-12-19T10:13:25.921367+01:00",
+  "id": "18123903113082911",
+  "story_id": "18123711233469858"
  }
 }
