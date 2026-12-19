@@ -11,7 +11,9 @@ description: 用户发来复古小动物图片后，用标准模版 v2 出德语
 3. 参数：所有周共用一个脚本 `video/batches/render_week.py`，每周只有一个参数文件 `weekly/<周一>.render.json`（每张图的 head/pivot/body/eye/eye2 坐标、ambient、fx、可选 music、lines_de/lines_zh、week）。不再复制每周的渲染脚本。
    - **手动标坐标**（用户 2026-12-19：自动起草 `--init` 的框不准，动起来会变形，不再使用）。看原图，逐个写进 render.json（都是原图比例 0–1）：
      - head：头的圆心 + 半径 "x,y,r"；pivot：脖子转动的支点 "x,y"
-     - body：动作区域 "x0,y0,x1,y1"，要把所有动物框进去，不要框进背景里的大物件
+     - body：动作区域 "x0,y0,x1,y1"，**只框小动物的身体**，所有动物都要在框里，不要框背景和周边物品（用户 2026-12-19）
+     - 道具（凳子、碗、杯子、纸、面包、秤……）挡在框里或被 rembg 当成前景时，在 v2_overrides.py 加 `cut`（矩形列表，原图比例），把它们从会动的区域里挖掉
+   - 动作框核对：`python3 video/batches/body_check.py <周一> [视频名]` → `/tmp/body_check/<周一>.jpg`：绿框 = body，红色 = 真正会动的部分（rembg 动物轮廓 ∩ 框 − cut），紫框 = cut，黄圈 = 头，青点 = 支点。红色只能落在动物身上，每只动物都要有红色；不对就改了再看
      - eye / eye2：睁着的眼睛 "x,y,r"，闭眼的不标
    - **眼睛必须精准**（用户 2026-12-19）：`python3 video/batches/eye_check.py <周一> [视频名]` 出放大 6 倍的眼睛核对图 `/tmp/eye_check/<周一>.jpg`（红圈 = 眨眼范围，绿十字 = 圆心）。十字要在瞳孔正中，红圈正好盖住整只眼睛，不能偏到毛上或眼角。偏了就改坐标再出一次核对图，对准了才出片。成片再抽眨眼前后几帧（0.9–1.1 s）放大看一次
    - 核对：`V2_PREVIEW=1 python3 video/batches/render_week.py <周一> de <编号>`，看 `/tmp/v2prev/*_eye.jpg`（眼睛圈）和预览视频（头和身体动得自然、不拉扯帽子/道具）。头上有高帽子、头贴着别的动物或道具时，用 `nohead`
