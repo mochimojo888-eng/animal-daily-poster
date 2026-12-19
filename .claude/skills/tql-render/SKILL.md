@@ -9,9 +9,11 @@ description: 用户发来复古小动物图片后，用标准模版 v2 出德语
 1. 存图：`vintage-animals/images/NN_week <周一>/vNNN_<动物>.png`（名字和 scenes.json 的 video 一致）。图里如果有字/水印，先 `tools/clean_images.py` 去掉（images/ 里的图应该都是干净的）。
 2. 依赖：ffmpeg、Pillow、`pip install rembg onnxruntime rapidocr_onnxruntime`。
 3. 参数：所有周共用一个脚本 `video/batches/render_week.py`，每周只有一个参数文件 `weekly/<周一>.render.json`（每张图的 head/pivot/body/eye/eye2 坐标、ambient、fx、可选 music、lines_de/lines_zh、week）。不再复制每周的渲染脚本。
-   - 先自动起草：`python3 video/batches/render_week.py <周一> --init`（用 rembg 估身体框和头；文字从 weekly/<周一>.json 来；背景动态按 video_fx 的关键词）
-   - 看 `/tmp/render_check/*.jpg`：绿框 = 身体（必须框住所有动物），红圈 = 头。背景杂（车、器材、家具）时自动框常常不准，要手动改
-   - 眼睛不会自动标：`V2_PREVIEW=1 python3 video/batches/render_week.py <周一> de <编号>` 出预览和 `/tmp/v2prev/*_eye.jpg`，核对后写进 render.json，最后删掉 "auto"
+   - **手动标坐标**（用户 2026-12-19：自动起草 `--init` 的框不准，动起来会变形，不再使用）。看原图，逐个写进 render.json（都是原图比例 0–1）：
+     - head：头的圆心 + 半径 "x,y,r"；pivot：脖子转动的支点 "x,y"
+     - body：动作区域 "x0,y0,x1,y1"，要把所有动物框进去，不要框进背景里的大物件
+     - eye / eye2：睁着的眼睛 "x,y,r"，闭眼的不标
+   - 核对：`V2_PREVIEW=1 python3 video/batches/render_week.py <周一> de <编号>`，看 `/tmp/v2prev/*_eye.jpg`（眼睛圈）和预览视频（头和身体动得自然、不拉扯帽子/道具）。头上有高帽子、头贴着别的动物或道具时，用 `nohead`
 4. 正式出片：`python3 video/batches/render_week.py <周一> de` 然后 `... zh`（可加编号或视频名只出几条）。替换/加帖也写进它所在周的 render.json（`week` 字段指向原来的周文件夹）。
    输出：`Video_DE/NN_week <周一>/vNNN_<动物>.mp4 + .png`（封面），`Video_CN/...` 同名。
    德语默认 1:1（1080×1080，字号 42，用户 2026-12-19）；只有要旧的竖版时才加 `V2_FORMAT=tall`（输出 `_916.mp4`）。
