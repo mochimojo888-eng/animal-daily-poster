@@ -1,0 +1,7 @@
+publishing 2026-12-19/1012.mp4
+upload error 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}
+retrying with the 5 Mbps copy 1012_5m.mp4
+upload: {"success":true,"message":"Upload Successful."}
+published media id 18123903113082911
+upload: {"success":true,"message":"Upload Successful."}
+story 18123711233469858
